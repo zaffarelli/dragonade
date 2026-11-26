@@ -11,6 +11,10 @@ from main.utils.mechanics import as_rid, roll
 import json
 from django.conf import settings
 
+
+
+
+
 class ArtefattoCategory(models.IntegerChoices):
     WEAPON = 0, "Arme"
     ARMOR = 1, "Armure"
@@ -58,6 +62,8 @@ class Artefatto(models.Model,ChiaroscuroMixin):
     price = models.PositiveIntegerField(default=1000, blank=True)
     power = models.IntegerField(default=0, blank=True)
     sogni = models.CharField(max_length=256, default="DEF", blank=True)
+
+    features = models.TextField(default="", max_length=2048, blank=True)
     # data = {}
 
     def fix(self):
@@ -65,15 +71,8 @@ class Artefatto(models.Model,ChiaroscuroMixin):
         from main.utils.mechanics import asB2B
         self.rid = as_rid(f"{self.name}")
         # self.code = asB2B(self.rid).decode('utf-8').upper()
-        sp = 0
-        for scale in self.scales.split(" "):
-            if scale in ["e","p","a"]:
-                sp += 1
-            elif scale in ["ge","gp","ga"]:
-                sp += 3
-            elif scale in ["gl"]:
-                sp += 2
-        self.power = sp * 5
+        # self.randomize_gems()
+        self.solve_features()
 
         if self.equipment_match != "xxx":
             Oggetto.objects.filter(rid=self.rid).delete()
@@ -89,6 +88,54 @@ class Artefatto(models.Model,ChiaroscuroMixin):
                 o.mod_att = self.mod_man
                 o.mod_dmg = self.mod_dmg
                 o.save()
+
+    def randomize_gems(self):
+        pass
+        # self.gems_str = ""
+        # if self.features == "{}":
+        #     self.features = ""
+        sp = 0
+        # if len(self.gem_str.strip()):
+        #     scales_definitions = [
+        #         {"type":"a","build":"n","name":"Ecaille d'Activité","spell":"","power":"","slots":1},
+        #     ]
+        #
+        #
+        #     scales = self.scales_str.strip().split(" ")
+        #     sp = 0
+        #     for scale in self.scales.split(" "):
+        #         # Puissance de l'Ecaille
+        #         # Efficacité, Protection, Activité, Thanatos
+        #         if scale in ["e","p","a","t"]:
+        #             sp += 1
+        #         # Grande Efficacité, Grande Protection, Grande Activité, Grande Narcos, Grande Thanatos
+        #         elif scale in ["ge","gp","ga","gn","gt"]:
+        #             sp += 3
+        #         # Grande Larme
+        #         elif scale in ["gl"]:
+        #             sp += 2
+        #         # Grande Melidio
+        #         elif scale in ["gm"]:
+        #             sp += 5
+        #         # Gemme associée
+        #     self.power = sp * 5
+        # self.power += sp
+
+    def solve_features(self):
+        if len(self.features)>0:
+            features = self.features.split("§")
+            for feature in features:
+                words = feature.split(";")
+                if len(words)>0:
+                    power = words[0]
+                    size = int(words[1])
+                    scale_type = words[2]
+                    attached_to_gem = words[3]
+                print(power,size,scale_type,attached_to_gem)
+                if len(attached_to_gem)==0:
+                    # Create scales
+                    pass
+
 
     def get_scales_from_str(self):
         result = []

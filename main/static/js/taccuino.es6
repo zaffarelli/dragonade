@@ -45,16 +45,12 @@ class Taccuino extends Modulo {
         let me = this;
         let s = {}
         me.klass = "Stregoneria"
-        console.log(me.name + " -> Stregoneria")
         me.category = "viaggiatore_spells"
         s = me.datum.payload
         me.filename = s.rid
-        console.log(s)
         let ox = 1, oy = 2
         // Statistics
         me.stregoneria = me.back.append("g")
-            .attr("class", "stregoneria")
-            .attr("id", "stregoneria_" + s.rid)
             .attr("transform", "translate(" + (me.margin)*me.step +"," + (me.margin+me.header_size)*me.step + ")")
         if (s.spells.length == 0) {
             me.stregoneria.append('text')
@@ -103,47 +99,47 @@ class Taccuino extends Modulo {
                     .style("stroke-width", "3pt")
                 // Name
                 incant.append('text')
-                    .attrs({"x": posx * me.step + 0.25 * me.step, "y": posy * me.step + 0.45 * me.step})
-                    .styles({"font-family": me.titleFont, "font-size": me.fontSize + "pt", "text-anchor": "start"})
+                    .attrs({"x": posx * me.step + 0.25 * me.step, "y": (posy+0.15) * me.step + 0.45 * me.step})
+                    .styles({"font-family": me.titleFont, "font-size": me.fontSize + "pt", "text-anchor": "start", "stroke":"#808080", "stroke-width":0.5})
                     .text(`${s.spells_details[k].name}`)
                 incant.append('text')
-                    .attrs({"x": (posx + cardw) * me.step - 0.25 * me.step, "y": posy * me.step + 0.45 * me.step})
-                    .styles({"font-family": me.titleFont, "font-size": me.fontSize + "pt", "text-anchor": "end"})
+                    .attrs({"x": (posx + cardw) * me.step - 0.25 * me.step, "y": (posy+0.15) * me.step + 0.45 * me.step})
+                    .styles({"font-family": me.titleFont, "font-size": me.fontSize + "pt", "text-anchor": "end", "stroke":"#808080", "stroke-width":0.5})
                     .text(`${s.spells_details[k].power}`)
                 // Basic Metrics
-                let delx = 3.25
-                let by = 0.15
+                let delx = 3.35
+                let field_width = 3.25
                 let metrics = [
-                    {"x": (delx * 0) + 0.1875,"y": 0 + by,"label": "Difficulté","value": s.spells_details[k].difficulty_val},
-                    {"x": (delx * 0) + 0.1875,"y": 0.5 + by, "label": "PdR", "value": s.spells_details[k].dps},
-                    {"x": (delx * 0) + 0.1875,"y": 1 + by, "label": "Durée", "value": s.spells_details[k].duration_str},
-                    {"x": (delx * 1) + 0.1875,"y": 0 + by,"label": "Résistance","value": s.spells_details[k].resistance},
-                    {"x": (delx * 1) + 0.1875,"y": 0.5 + by,"label": "Temps Incant.","value": s.spells_details[k].ti_str},
-                    {"x": (delx * 1) + 0.1875,"y": 1 + by,"label": "Zone/Taille","value": s.spells_details[k].area_str,},
-                    {"x": (delx * 2) + 0.1875,"y": 0 + by, "label": "Portée", "value": s.spells_details[k].range_str},
-                    {"x": (delx * 2) + 0.1875,"y": 0.5 + by,"label": "Coût en Songe","value": s.spells_details[k].songe},
-                    {"x": (delx * 2) + 0.1875,"y": 1 + by,"label": "Pentacle","value": s.spells_details[k].pentacle_code},
-                    {"x": (delx * 0) + 0.1875,"y": 1.5 + by, "label": "Voie", "value": s.spells_details[k].path},
-                    {"x": (delx * 1) + 0.1875,"y": 1.5 + by,"label": "Catégorie","value": s.spells_details[k].category},
-                    {"x": (delx * 2) + 0.1875,"y": 1.5 + by,"label": "Puissance","value": s.spells_details[k].power},
+                    {"x": (delx * 0),"y": 0,"label": "Difficulté","value": `${s.spells_details[k].difficulty_str} (${s.spells_details[k].difficulty_val})`},
+                    {"x": (delx * 0),"y": 0.5, "label": "PdR", "value": s.spells_details[k].dps},
+                    {"x": (delx * 0),"y": 1, "label": "Durée", "value": s.spells_details[k].duration_str},
+                    {"x": (delx * 1),"y": 0,"label": "Résistance","value": s.spells_details[k].resistance},
+                    {"x": (delx * 1),"y": 0.5,"label": "Temps Inc.","value": s.spells_details[k].ti_str},
+                    {"x": (delx * 1),"y": 1,"label": "Zone/Taille","value": s.spells_details[k].area_str,},
+                    {"x": (delx * 2),"y": 0, "label": "Portée", "value": s.spells_details[k].range_str},
+                    {"x": (delx * 2),"y": 0.5,"label": "Songe","value": s.spells_details[k].songe},
+                    {"x": (delx * 2),"y": 1,"label": "Pentacle","value": s.spells_details[k].pentacle_code},
+                    {"x": (delx * 0),"y": 1.5, "label": "Voie", "value": s.spells_details[k].path},
+                    {"x": (delx * 1),"y": 1.5,"label": "Catégorie","value": s.spells_details[k].category},
+                    {"x": (delx * 2),"y": 1.5,"label": "Puissance","value": s.spells_details[k].power},
                 ]
                 _.forEach(metrics, (e) => {
-                    me.drawTinyNumericBlock(incant, e.x + posx, e.y + posy + 1, e.label, e.value)
+                    me.drawTinyNumericBlock(incant, e.x + posx + 0.1, e.y + posy + 1.1, e.label, e.value, field_width)
                 })
                 // Texts fields
-                let stack = 3.25
                 let text_metrics = [
-                    {"x": (posx + 0.35) * me.step, "y": (posy + stack) * me.step, "label": "Jet", "value": "Rêve + " + s.spells_details[k].roll, "id": `j_${k}`, edit_field: "roll"},
-                    {"x": (posx + 0.35) * me.step, "y": (posy + stack) * me.step, "label": "Description", "value": s.spells_details[k].description, "id": `d_${k}`, edit_field: "description"},
-                    {"x": (posx + 0.35) * me.step, "y": (posy + stack) * me.step, "label": "Notes", "value": s.spells_details[k].composantes, "id": `n_${k}`, edit_field: "composantes"},
+                    {"label": "Jet", "value": "Rêve + " + s.spells_details[k].roll},
+                    {"label": "Description", "value": s.spells_details[k].description},
+                    {"label": "Notes", "value": s.spells_details[k].composantes},
                 ]
-                let fontratio =0.41
+                let stack = 3.25
+                let fontratio = 0.39
                 let fz = me.fontSize * fontratio*2
                 let lh = fontratio * me.step
                 let ww = (me.cardw-me.margin*15) * me.step
                 let lines = 0
                 _.forEach(text_metrics, (w)=> {
-                    lines = me.appendText(w['label'], w['value'], w['x'], w['y']+ lines * lh, ww, incant, fz)
+                    lines = me.appendText(w['label'].toUpperCase(), w['value'], (posx + 0.35) * me.step, (posy + stack) * me.step + lines*lh, ww, incant, fz)
                 })
 
                 // Emplacements des charges
@@ -183,36 +179,39 @@ class Taccuino extends Modulo {
         let me = this;
         let s = {}
         me.klass = "Artefatto"
-        console.log(me.name + " -> Artefacts")
         s = me.datum.payload
         me.filename = s.rid
-        console.log(s.artefatti_details)
         me.category = "viaggiatore_artefatti"
         let ox = 1, oy = 2
         // Statistics
         me.stregoneria = me.back.append("g")
-            .attr("class", "stregoneria")
-            .attr("id", "stregoneria_" + s.rid)
-            .attr("transform", "translate(" + ox * me.step + "," + oy * me.step + ")")
-        me.stregoneria.append('rect')
-            .attr("class", "main_rect")
-            .attrs({"x": 0, "y": 0, "width": (me.width - me.step * 2), "height": me.height - me.step * 3})
-            .style("fill", "white")
-            .style("stroke", "black")
-            .style("stroke-dasharray", "1 2")
-            .style("stroke-width", "1pt")
+            .attr("transform", "translate(" + (me.margin)*me.step +"," + (me.margin+me.header_size)*me.step + ")")
+        // me.stregoneria.append('rect')
+        //     .attr("class", "main_rect")
+        //     .attrs({"x": 0, "y": 0, "width": (me.width - me.step * 2), "height": me.height - me.step * 3})
+        //     .style("fill", "white")
+        //     .style("stroke", "black")
+        //     .style("stroke-dasharray", "1 2")
+        //     .style("stroke-width", "1pt")
         if (s.artefatti.length == 0) {
             me.stregoneria.append('text')
-                .attrs({"x": me.step * (ox + 0.25), "y": (oy + 0.25) * me.step})
+                .attrs({"x": me.step * (ox + me.margin), "y": (oy + me.margin) * me.step})
                 .styles({"font-family": me.titleFont, "font-size": me.fontSize + "pt", "text-anchor": "start"})
-                .text("Pas d'Artfacts' pour " + s.name)
+                .text("Pas d'artefacts pour " + s.name)
         } else {
             let artefatti = s.artefatti.split(" ")
             _.forEach(artefatti, (v, k) => {
-                let cardw = 6.35
-                let cardh = 8.8
-                let posx = ((k % 3) * cardw)
-                let posy = Math.round(((k - 1) / 3)) * cardh
+                console.log(k,me.page*me.per_col*me.per_row,(me.page+1)*me.per_col*me.per_row)
+                if ((k < me.page*me.per_col*me.per_row)||(k >= (me.page+1)*me.per_col*me.per_row)) return;
+                let cardw = me.cardw
+                let cardh = me.cardh
+                let l = k % (me.per_row*me.per_col)
+                let posx = ((l % me.per_row) * cardw)
+                let posy = Math.round(((l - 1) / me.per_col)) * cardh
+                // let cardw = 6.35
+                // let cardh = 8.8
+                // let posx = ((k % 3) * cardw)
+                // let posy = Math.round(((k - 1) / 3)) * cardh
                 let incant = me.stregoneria.append('g')
                     .attr("id", `incant_${k}`)
                 // .attr('transform',`translate(,${posx*me.step},${posy*me.step})`)
@@ -245,43 +244,60 @@ class Taccuino extends Modulo {
                     .style("stroke-width", "2pt")
                 // Name
                 incant.append('text')
-                    .attrs({"x": posx * me.step + 0.25 * me.step, "y": posy * me.step + 0.40 * me.step})
-                    .styles({"font-family": me.titleFont, "font-size": me.fontSize + "pt", "text-anchor": "start"})
+                    .attrs({"x": posx * me.step + 0.25 * me.step, "y": (posy+0.15) * me.step + 0.45 * me.step})
+                    .styles({"font-family": me.titleFont, "font-size": me.fontSize + "pt", "text-anchor": "start", "stroke":"#808080", "stroke-width":0.5})
                     .text(`${s.artefatti_details[k].name}`)
                 incant.append('text')
-                    .attrs({"x": (posx + cardw) * me.step - 0.25 * me.step, "y": posy * me.step + 0.40 * me.step})
-                    .styles({"font-family": me.titleFont, "font-size": me.fontSize + "pt", "text-anchor": "end"})
+                    .attrs({"x": (posx + cardw) * me.step - 0.25 * me.step, "y": (posy+0.15) * me.step + 0.45 * me.step})
+                    .styles({"font-family": me.titleFont, "font-size": me.fontSize + "pt", "text-anchor": "end", "stroke":"#808080", "stroke-width":0.5})
                     .text(`${s.artefatti_details[k].power}`)
+
+
+
                 // Basic Metrics
-                let delx = 2
-                let by = -0.25
+                let delx = 3.35
+                let field_width = 3.25
+
                 let metrics = [
-                    {"x": (delx * 0) + 0.1875,"y": 0+by,"label": "Catégorie","value": s.artefatti_details[k].category_str},
-                    {"x": (delx * 0) + 0.1875, "y": 0.5+by, "label": "Maîtrise", "value": s.artefatti_details[k].mastery},
-                    {"x": (delx * 0) + 0.1875, "y": 1+by, "label": "Période", "value": s.artefatti_details[k].period_str},
+                    {"x": (delx * 0),"y": 0,"label": "Catégorie","value": s.artefatti_details[k].category_str},
+                    {"x": (delx * 1), "y": 0, "label": "Période", "value": s.artefatti_details[k].period_str},
+                    {"x": (delx * 2), "y": 0, "label": "PdR", "value": s.artefatti_details[k].pdr},
 
-                    {"x": (delx * 1) + 0.1875, "y": 0+by, "label": "Points de Rêve", "value": s.artefatti_details[k].pdr},
-                    {"x": (delx * 1) + 0.1875, "y": 0.5+by, "label": "Puissance", "value": s.artefatti_details[k].power},
-                    {"x": (delx * 1) + 0.1875, "y": 1.0+by, "label": "Prix", "value": s.artefatti_details[k].price}
-
-
+                    {"x": (delx * 0), "y": 0.5, "label": "Maîtrise", "value": s.artefatti_details[k].mastery},
+                    {"x": (delx * 1), "y": 0.5, "label": "Puissance", "value": s.artefatti_details[k].power},
+                    {"x": (delx * 2), "y": 0.5, "label": "Prix", "value": s.artefatti_details[k].price}
                 ]
+                // _.forEach(metrics, (e) => {
+                //     me.drawTinyNumericBlock(incant, e.x + posx, e.y + posy + 1, e.label, e.value, field_width)
+                // })
                 _.forEach(metrics, (e) => {
-                    me.drawTinyNumericBlock(incant, e.x + posx, e.y + posy + 1, e.label, e.value)
+                    me.drawTinyNumericBlock(incant, e.x + posx + 0.1, e.y + posy + 1.1, e.label, e.value, field_width)
                 })
-
                 // Texts fields
-                let stack_y = 2.75
-                let lines = 0
+                // let stack_y = 2.75
+                // let lines = 0
                 let text_metrics = [
-                    {"x": (posx + 0.35) * me.step, "y": (posy + stack_y) * me.step, "label": "Description", "value": s.artefatti_details[k].description},
-                    {"x": (posx + 0.35) * me.step, "y": (posy + stack_y) * me.step, "label": "Règles", "value": s.artefatti_details[k].rules},
-                    {"x": (posx + 0.35) * me.step, "y": (posy + stack_y) * me.step, "label": "Notes", "value": s.artefatti_details[k].notes},
+                    {"label": "Résumé", "value": s.artefatti_details[k].glance},
+                    {"label": "Description", "value": s.artefatti_details[k].description},
+                    {"label": "Règles", "value": s.artefatti_details[k].rules},
+                    {"label": "Notes", "value": s.artefatti_details[k].notes},
                 ]
-                _.forEach(text_metrics, (w) => {
-                    lines = me.appendText(w['label'], w['value'], w['x'], w['y'] + (lines) * (0.24 * me.step), 5.75 * me.step, incant, me.fontSize * 0.63)
+                // _.forEach(text_metrics, (w) => {
+                //     lines = me.appendText(w['label'], w['value'], (posx + 0.35) * me.step, (posy + stack_y) * me.step + (lines) * (0.24 * me.step), 5.75 * me.step, incant, me.fontSize * 0.63)
+                // })
+                console.log(me.step)
+                let stack = 2.25
+                let fontratio = 0.39
+                let fz = me.fontSize * fontratio*2
+                let lh = .31*me.step
+                let ww = (me.cardw-me.margin*15) * me.step
+                let lines = 0
+                // let new_lines = 0
+                _.forEach(text_metrics, (w)=> {
+                    lines += me.appendText(w['label'].toUpperCase(), w['value'], (posx + 0.35) * me.step, (posy + stack) * me.step + lines*lh, ww, incant, fz)
+                    console.debug(w["label"],(posy + stack) * me.step + lines*lh)
+                    // lines = new_lines
                 })
-
                 // lines = me.appendText("Règles", s.artefatti_details[k].rules,(posx+0.35)*me.step,(posy+stack)*me.step+lines*lh,ww,incant,fz)
                 // lines = me.appendText("Notes", s.artefatti_details[k].notes,(posx+0.35)*me.step,(posy+stack)*me.step+lines*lh,ww,incant,fz)
                 // // Emplacements des charges
@@ -320,7 +336,7 @@ class Taccuino extends Modulo {
 
         }
         // Signature
-        me.dragonadeSignature(1, 1, s.rid, "Fiche d'Artefacts Draconiques de " + s.name)
+        me.dragonadeLargeSignature(0.25, 0.25, s.rid, s.name+" - Artefacts Draconiques")
     }
 
 
@@ -418,11 +434,12 @@ class Taccuino extends Modulo {
                 me.drawStregoneria()
                 break;
             case "artefatti":
+                me.prepareArtefatti()
                 me.drawBack()
                 me.drawArtefacts()
                 break;
             default:
-                console.log("Nothing to do")
+                console.warn("Post Fetch: Nothing to do with "+me.fileprefix)
                 break
 
         }
@@ -439,6 +456,13 @@ class Taccuino extends Modulo {
         let spells = me.datum.payload.spells.split(" ")
         me.pages_count = Math.ceil(spells.length / (me.per_row*me.per_col))
     }
+
+    prepareArtefatti(){
+        let me = this
+        let artefatti = me.datum.payload.artefatti.split(" ")
+        me.pages_count = Math.ceil(artefatti.length / (me.per_row*me.per_col))
+    }
+
 
     handleSpells(code) {
         super.handleSpells()
@@ -465,8 +489,6 @@ class Taccuino extends Modulo {
         $("<div id='svg_area'></div>").insertBefore('.zlist_container')
         me.init()
         me.fetch("viaggiatore", code)
-        let artefatti = me.datum.payload.artefatti.split(" ")
-        me.pages_count = Math.ceil(artefatti.length / (me.per_row*me.per_col))
     }
 
 

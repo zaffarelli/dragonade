@@ -17,3 +17,5 @@ class MainConfig(AppConfig):
         import main.signals.artefatti
         import main.signals.universes
         import main.signals.poteri_speciali
+        import main.signals.gems
+        import main.signals.scales

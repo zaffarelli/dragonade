@@ -18,36 +18,57 @@ class Modulo {
         let offsetx = 0 //me.step //((me.w - 3 * me.step) / 2) / me.step;
         let offsety = 3
         let click_1 = (e, d) => {
+            e.stopPropagation()
+            e.preventDefault()
             me.saveSVG();
         }
         let click_2 = (e, d) => {
+            e.stopPropagation()
+            e.preventDefault()
             me.createPDF();
         }
         // let click_3 = (e, d) => {
         //     me.edit();
         // }
         let click_4 = (e, d) => {
+            e.stopPropagation()
+            e.preventDefault()
             me.goBack();
         }
-        let click_5 = (e, d) => {
+        let click_5 = (e) => {
             //me.changePage();
-            console.log("Page ",e,d)
+            e.stopPropagation()
+            e.preventDefault()
+            let id = e.target.id.split("__")[0]
+            let page = $("#"+id).attr("page")
+            console.log(me.category)
+            me.page = parseInt(page)
+            me.init()
+            me.fetch(me.model, me.code)
+            //me.postFetch()
+            // switch(me.category){
+            //     case "viaggiatore_spells":
+            //         me.drawBack()
+            //         me.drawStregoneria()
+            //         break
+            //     default:
+            //         console.warn("Don't know how to handle "+me.category)
+            //         break
+            // }
         }
         let localfont = me.step/4
 
 
 
         let buttons = [
-            {"id": "btn1", "label": "Sauver en SVG", "x": offsetx, "y": offsety, "click_action": click_1},
-            {"id": "btn2", "label": "Sauver en PDF", "x": offsetx, "y": offsety +1 , "click_action": click_2},
+            {"id": "btn1", "label": "Sauver en SVG", "x": offsetx, "y": offsety, "click_action": click_1, "page":-1},
+            {"id": "btn2", "label": "Sauver en PDF", "x": offsetx, "y": offsety +1 , "click_action": click_2, "page":-1},
             // {"id": "btn3", "label": "Editer", "x": offsetx, "y": offsety +2, "click_action": click_3},
-            {"id": "btn3", "label": "Retour", "x": offsetx, "y": offsety +2, "click_action": click_4}
+            {"id": "btn3", "label": "Retour", "x": offsetx, "y": offsety +2, "click_action": click_4, "page":-1}
         ]
 
         _.forEach(new Array(me.pages_count), (w,k)=>{
-            buttons.push(
-                {"id": "btn"+(4+k), "label": "Page "+(k+1), "x": offsetx, "y": offsety +3+k, "click_action": click_5}
-            )
+            buttons.push({"id": "btn"+(4+k), "label": "Page "+(k+1), "x": offsetx, "y": offsety +3+k, "click_action": click_5, "page":k})
         })
         me.all_buttons = me.vis.append("g")
             .attr("class", "do_not_print")
@@ -55,9 +76,11 @@ class Modulo {
             .attr("transform", `translate(${me.ox * me.step},${me.oy * me.step})`)
         _.forEach(buttons, (v, k) => {
             let btn = me.all_buttons.append("g")
-                .on("click", v.click_action);
-            btn.append("rect")
                 .attr("id", v.id)
+                .on("click", v.click_action)
+                .attr('page', v.page)
+            btn.append("rect")
+                .attr("id", v.id+"__rect")
                 .attr("class", "do_not_print")
                 .attr("x", (v.x) * me.step)
                 .attr("y", (v.y) * me.step)
@@ -70,7 +93,7 @@ class Modulo {
                 .style('stroke', '#101010')
                 .style('fill', '#606060')
             btn.append("text")
-                .attr("id", "print_artefact")
+                .attr("id", v.id+"__text")
                 .attr("class", "do_not_print")
                 .attr("x", (v.x + 2.0) * me.step)
                 .attr("y", (v.y) * me.step)
@@ -256,12 +279,7 @@ xmlns="http://www.w3.org/2000/svg" version="1.1" \
 xmlns:xlink="http://www.w3.org/1999/xlink"> \
 ' + flist + base_svg + '</svg>';
 
-        if (me.page == 0) {
-            lpage = "_recto";
-        } else {
-            lpage = "_verso"
-        }
-        let fname = me.filename;
+        let fname = me.filename+"_"+me.page;
         let nuke = document.createElement("a");
         nuke.href = 'data:application/octet-stream;base64,' + btoa(me.formatXml(exportable_svg));
         nuke.setAttribute("download", fname);
@@ -321,8 +339,8 @@ xmlns:xlink="http://www.w3.org/1999/xlink" width="' + me.width + '" height="' + 
 
 //         lpage = "_" + (me.page + 1);
 
-        let svg_name = me.fileprefix + "__" + me.filename + ".svg"
-        let pdf_name = me.fileprefix + "__" + me.filename + ".pdf"
+        let svg_name = me.fileprefix + "__" + me.filename+"_"+me.page + ".svg"
+        let pdf_name = me.fileprefix + "__" + me.filename+"_"+me.page + ".pdf"
         let sheet_data = {
             'pdf_name': pdf_name,
             'svg_name': svg_name,
@@ -402,39 +420,69 @@ xmlns:xlink="http://www.w3.org/1999/xlink" width="' + me.width + '" height="' + 
         me.drawBlock(tgt, x, y, label_attrs, value_attrs, label, value, id, edit_field)
     }
 
-    drawTinyNumericBlock(tgt, x, y, label, value, id, edit_field = "") {
+    drawTinyNumericBlock(tgt, x, y, label, value, width) {
         let me = this;
         let label_attrs = {
-            "width": me.step * 3.20,
-            "height": me.step * 0.4,
-            "rx": me.step * 0.05,
-            "ry": me.step * 0.05
+            // "width": width*(1/3),
+            // "height": me.step * 0.4,
+            // "rx": me.step * 0.05,
+            // "ry": me.step * 0.05,
+            // "x": 0.25*me.step,
+            // "y": me.step * (-0.4 / 2),
         }
         let value_attrs = {
-            "width": me.step * 1.6,
-            "height": me.step * 0.4,
-            "rx": me.step * 0.05,
-            "ry": me.step * 0.05,
+            // "x": width,
+            // "y": me.step * (-0.4 / 2),
+            // "height": me.step * 0.4,
+            // "rx": me.step * 0.05,
+            // "ry": me.step * 0.05,
         }
-        me.drawTinyBlock(tgt, x, y, label_attrs, value_attrs, label, value, id, edit_field)
+        me.drawTinyBlock(tgt, x+0.1, y+0.1, label_attrs, value_attrs, label, value, width)
     }
 
-    drawTinyBlock(tgt, x, y, label_attrs, value_attrs, label, value, id, edit_field = "") {
+    drawTinyBlock(tgt, x, y, label_attrs, value_attrs, label, value, width=1) {
         let me = this;
-        let label_styles = {
-            "fill": "#C0C0C0",
-            "stroke": "black",
-            "stroke-width": "0.5pt"
+        let label_rect_attrs = {
+            "x": 0,
+            "y": -0.2 * me.step,
+            "width": width * (1 / 3) * me.step,
+            "height": me.step * 0.4,
+            "rx": 0.05 * me.step,
+            "ry": 0.05 * me.step,
         }
-        let value_styles = {
+        let value_rect_attrs = {
+            "x": (width * (1 / 3) + 0.04) * me.step,
+            "y": -0.2 * me.step,
+            "width": (width * (2 / 3) - +0.08) * me.step,
+            "height": me.step * 0.4,
+        }
+        let label_text_attrs = {
+            "x": 0.04 * me.step,
+            "y": 0,
+            "dy": ((me.fontSize / 5)) + "pt",
+            // "width": width*(.4)*me.step,
+        }
+        let value_text_attrs = {
+            "x": (width - 0.08) * me.step,
+            "y": 0,
+            "dy": ((me.fontSize / 5)) + "pt",
+            // "width": (width*(.6)-0.08)*me.step,
+        }
+        let label_rect_styles = {
+            "fill": "#F0F0F07f",
+            "stroke": "black",
+            "stroke-width": "0.5pt",
+        }
+        let value_rect_styles = {
             "fill": "none",
-            "stroke": "black",
-            "stroke-width": "0pt"
-
+            "stroke": "#808008",
+            "stroke-dasharray": "1 2",
+            "stroke-width": "0.5pt",
         }
+
         let label_text_styles = {
             "font-family": me.baseFont,
-            "font-size": me.fontSize*0.66 + "pt",
+            "font-size": me.fontSize * 0.51 + "pt",
             "text-anchor": "start",
             "fill": "black",
             "stroke": "black",
@@ -442,39 +490,37 @@ xmlns:xlink="http://www.w3.org/1999/xlink" width="' + me.width + '" height="' + 
         }
         let value_text_styles = {
             "font-family": me.altFont,
-            "font-size": me.fontSize*0.82 + "pt",
-            "text-anchor": "start",
+            "font-size": me.fontSize * 0.66 + "pt",
+            "text-anchor": "end",
             "fill": "black",
             "stroke": "#808080",
             "stroke-width": "0.25pt",
+
         }
         let grp = tgt.append('g')
-            .attr("id", id + "_grp")
-            .attr("transform", "translate(" + x * me.step + "," + y * me.step + ")")
+            .attr("transform", "translate(" + (x) * me.step + "," + y * me.step + ")")
+        if (me.debug){
+            grp.append('circle')
+                .attrs({"cx": 0, "cy": 0, "r": me.fontSize / 5 + "pt"})
+                .styles({"fill": "red", "stroke": "darkred", "stroke-width": 0.5 + "pt"})
+        }
         grp.append('rect')
-            .attrs({"x": 0, "y": me.step * (-0.4 / 2)})
-            .attrs(label_attrs)
-            .styles(label_styles)
+            .attrs(label_rect_attrs)
+            .styles(label_rect_styles)
         grp.append('rect')
-            .attr("id", id + "_rect")
-            .attrs({"x": me.step * (1.8), "y": me.step * (-0.4 / 2)})
-            .attrs(value_attrs)
-            .styles(value_styles)
+            .attrs(value_rect_attrs)
+            .styles(value_rect_styles)
         grp.append('text')
-            .attrs({"x": 0.1 * me.step, "y": 0, "dy": me.fontSize / 5 + "pt"})
+            .attrs(label_text_attrs)
+            // .attrs(label_attrs)
             .styles(label_text_styles)
             .text(label)
         grp.append('text')
-            .attr("class", "longwrap")
-            .attr("id", id)
-            .attrs({"x": 1.75 * me.step, "y": 0, "dy": me.fontSize / 5 + "pt"})
+            .attrs(value_text_attrs)
+            // .attrs(value_attrs)
             .styles(value_text_styles)
             .text(value)
-        if (me.debug == true) {
-            grp.append('circle')
-                .attrs({"cx": 0, "cy": 0, "r": me.fontSize / 3 + "pt"})
-                .styles({"fill": "red", "stroke": "darkred", "stroke-width": 0.5 + "pt"})
-        }
+
     }
 
 
@@ -566,13 +612,13 @@ xmlns:xlink="http://www.w3.org/1999/xlink" width="' + me.width + '" height="' + 
         d3.select("#signature_spot_" + id).append("image")
             .attr("class", "relinkable")
             .attr("xlink:href", "static/main/svg/2026/dragonade.svg")
-            .attr("width", 2.3 * me.step)
-            .attr("height", .6 * me.step)
-            .attr("x", ox * me.step)
-            .attr("y", oy * me.step)
+            .attr("width", 2*2.3 * me.step)
+            .attr("height", 2*.6 * me.step)
+            .attr("x", 16.0 * me.step)
+            .attr("y", (oy-0.25) * me.step)
         me.signature.append("text")
-            .attrs({"x": (ox + 2.5) * me.step, "y": (oy + .4) * me.step})
-            .styles({"font-family": me.titleFont, "text-anchor": "start", "font-size": "12pt"})
+            .attrs({"x": (ox ) * me.step, "y": (oy + .4) * me.step})
+            .styles({"font-family": me.titleFont, "text-anchor": "start", "font-size": "16pt"})
             .text(txt + " - [" + now.toLocaleDateString() + " " + now.toLocaleTimeString() + "] - Page "+(me.page+1)+"/"+me.pages_count+"")
 
     }
@@ -670,7 +716,7 @@ xmlns:xlink="http://www.w3.org/1999/xlink" width="' + me.width + '" height="' + 
             .attr("height", me.height-me.step*0.02)
             .style('stroke-width', '1pt')
             .style('stroke-dasharray', '')
-            .style('stroke', 'blue')
+            .style('stroke', 'white')
             .style('fill', 'white')
             //.attr('opacity', 0.75)
         ;
@@ -811,8 +857,6 @@ xmlns:xlink="http://www.w3.org/1999/xlink" width="' + me.width + '" height="' + 
     appendText(title,base_txt="",ox,oy,width,source,fontsize=1, opacity=1.0){
         let me = this
         let lines_written = 0
-        let max_lines = 30
-//         console.log("source:",source)
         if (!source){
             source = me.daddy
             console.log("daddy")
@@ -829,47 +873,48 @@ xmlns:xlink="http://www.w3.org/1999/xlink" width="' + me.width + '" height="' + 
             .style("stroke", "#E0E0E0")
             .style("stroke-width", '3pt')
             .style("stroke-linecap", 'round')
-            .attr("opacity",1)
         let text = source.append('text')
-            .attr('x',ox-fontsize)
+            .attr('x',ox)
             .attr('y',oy)
             .attr('dx', 0)
             .attr('dy', 0)
-
             .style("text-anchor", 'start')
             .style("font-family", me.altFont)
             .style("font-size", fontsize + "pt")
             .style("fill", "black")
-            .style("stroke", "#303030")
-            .style("stroke-width", '0.15pt')
-            .attr("opacity",opacity)
+            .style("stroke", "#202020")
+            .style("stroke-width", '0.5pt')
             .text(title)
         if (title.length>0) {
             lines_written += 1
-            }
-        let txt_index = 0
+            console.debug(`${lines_written} (title): ${title}`)
+        }
         let txt = base_txt.split("§")
-//         console.log("txt length:",txt.length)
         while (txt.length>0){
-            let line = txt.shift()
+            let line = txt.shift().trim()
             let tspan = text.append("tspan")
                 .attr('x', ox)
                 .attr("dy",fontsize+"pt")
+                .style("stroke-width", '0.05pt')
                 .text(line)
-                .attr("opacity",opacity)
             let next_line = []
+            // console.debug(line)
             lines_written += 1
             while (tspan.node().getComputedTextLength() > width) {
                 let parts = line.split(" ")
                 let word = parts.pop()
                 line = parts.join(" ")
-                tspan.text(line)
+                if (line.length>0) {
+                    tspan.text(line.trim())
+                }
                 next_line.splice(0,0,word)
             }
+            console.debug(`${lines_written} : ${line}`)
             if (next_line.length>0){
                 txt.splice(0,0,next_line.join(" "))
             }
         }
+        console.debug(`Total lines: ${lines_written} x ${fontsize}`)
         return lines_written
     }
 

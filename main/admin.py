@@ -15,6 +15,8 @@ from main.models.teams import Team, TeamAdmin
 from main.models.universes import Universe, UniverseAdmin
 from main.models.poteri_speciali import PotereSpeciale, PotereSpecialeAdmin
 from main.models.profiles import Profile, ProfileAdmin
+from main.models.gems import Gem, GemAdmin
+from main.models.scales import Scale, ScaleAdmin
 
 admin.site.register(Nativo, NativoAdmin)
 admin.site.register(Viaggiatore, ViaggiatoreAdmin)
@@ -30,3 +32,5 @@ admin.site.register(CombatRound, CombatRoundAdmin)
 admin.site.register(Universe, UniverseAdmin)
 admin.site.register(PotereSpeciale, PotereSpecialeAdmin)
 admin.site.register(Profile, ProfileAdmin)
+admin.site.register(Gem, GemAdmin)
+admin.site.register(Scale, ScaleAdmin)

@@ -144,7 +144,6 @@ class Chiaroscuro {
                 console.log("Vignette clicked")
             }
         })
-        console.log("Vignette")
     }
 
     registerHelper(){
