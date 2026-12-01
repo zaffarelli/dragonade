@@ -1,8 +1,10 @@
 from django.db import models
 from django.contrib import admin
+from main.utils.mechanics import roll
 
-from main.utils.mechanics import as_rid, asB2B, asShortB2B
-from main.views.chiaroscuro import artefatti_filters
+from main.models.scales import ScaleType
+from main.utils.mechanics import as_rid, asB2B, asShortB2B, roll, global_default
+import json
 
 
 # Gems
@@ -15,6 +17,11 @@ class GemPurity(models.IntegerChoices):
     GP5 = 5, "Purity 5"
     GP6 = 6, "Purity 6"
     GP7 = 7, "Purity 7"
+
+class GemAlliance(models.IntegerChoices):
+    UND = 0, "Non défini"
+    SER = 1, "Sertie"
+    ALL = 2, "Alliage"
 
 
 class GemType(models.IntegerChoices):
@@ -67,6 +74,7 @@ class Gem(models.Model):
     code = models.CharField(default="", max_length=16)
     type_description = models.IntegerField(default=GemTypeDescription.UND, choices=GemTypeDescription.choices, blank=True)
     type = models.IntegerField(default=GemType.UND, choices=GemType.choices, blank=True)
+    alliance = models.IntegerField(default=GemAlliance.UND, choices=GemAlliance.choices, blank=True)
     purity = models.IntegerField(default=GemPurity.UND, choices=GemPurity.choices, blank=True)
     size = models.IntegerField(default=0, blank=True)
     inertia = models.IntegerField(default=0, blank=True)
@@ -74,6 +82,7 @@ class Gem(models.Model):
     artefatto = models.CharField(default="", max_length=128, blank=True)
     price = models.IntegerField(default=0, blank=True)
     scale_slots = models.IntegerField(default=0, blank=True)
+    scale_type = models.IntegerField(default=ScaleType.UND, choices=ScaleType.choices, blank=True)
 
     @property
     def as_price(self):
@@ -81,23 +90,83 @@ class Gem(models.Model):
 
     def fix(self):
         self.rid = as_rid(f"{self.name}")
-        self.code = asShortB2B(self.rid).decode('utf-8').upper()
         if self.type == GemType.UND:
-            from main.utils.mechanics import roll
-            self.type = roll(explodes=False, faces=18)
-            self.purity = roll(explodes=False, faces=7)
+            self.type = roll(explodes=False, faces=len(GemType.choices)-1)
+            self.purity = roll(explodes=False, faces=len(GemPurity.choices)-1)
             self.size = roll(explodes=False, faces=30)
+        self.scale_slots = self.purity
+        for scale in self.scales:
+            self.scale_slots -= scale.size
         self.price = self.purity * self.size
         self.inertia = 7 - self.purity
         self.enchantability = self.size + self.inertia
         self.type_description = self.type
         self.name = f"{self.get_type_description_display()} (Pureté {self.purity}, taille {self.size})"
+        self.code = asShortB2B(self.name).decode('utf-8').upper()
+        if self.alliance == GemAlliance.UND:
+            x = roll(explodes=False,faces=12)
+            if x >= 10:
+                self.alliance = GemAlliance.ALL
+            else:
+                self.alliance = GemAlliance.SER
         if len(self.artefatto):
             from main.models.artefatti import Artefatto
             artefatti = Artefatto.objects.filter(rid=self.artefatto)
             if len(artefatti):
                 artefatto = artefatti.first()
-                self.name += f"[{artefatto.name()}]"
+                self.name += f" de {artefatto.name}"
+
+    @property
+    def scales(self):
+        from main.models.scales import Scale
+        my_scales = Scale.objects.filter(gem=self.code)
+        return my_scales
+
+    @property
+    def scales_str(self):
+        l = []
+        for scale in self.scales:
+            l.append(f"{scale.name}")
+        return "<br/>".join(l)
+
+    def export_to_json(self):
+        """
+            :returns: JSON structure for the instance.
+        """
+        data = json.dumps(self, default=global_default, sort_keys=True, indent=4)
+        st = json.loads(data)
+        st["all_scales"] = []
+        for scale in self.scales:
+            _ = scale.export_to_json()
+            st["all_scales"].append(_)
+        return st
+
+    @classmethod
+    def take(cls, scale, artefatto):
+        gems = cls.objects.filter(scale_type=scale.type, artefatto=artefatto.rid)
+        print(f"Matching gems count: {len(gems)}")
+        found = False
+        gem = None
+        if len(gems) > 0:
+            for gem in gems:
+                print(f"Scale size:{scale.size} Scale slots:{gem.scale_slots}")
+                if gem.scale_slots >= scale.size:
+                    print("Grabbing gem")
+                    found = True
+                    break
+        if not found:
+            print("New gem!")
+            from main.models.gems import GemType
+            gem = Gem()
+            gem.artefatto = artefatto.rid
+            gem.scale_type = scale.type
+            gem.type = roll(explodes=False, faces=len(GemType.choices) - 1)
+            gem.size = roll(explodes=False, faces=30)
+            gem.purity = roll(explodes=False, faces=7 - scale.size) + scale.size
+            gem.save()
+
+
+        return gem
 
     @classmethod
     def match(cls, str):
@@ -116,10 +185,9 @@ class Gem(models.Model):
 class GemAdmin(admin.ModelAdmin):
     from main.utils.mechanics import refix
     ordering = ['-price']
-    list_display = ["code", "rid", "name", "type_description", "type", "artefatto", "purity", "size", "inertia", "enchantability", "as_price"]
-    list_filter = []
+    list_display = ["code", "name", "alliance","scale_type", "scales_str", "type_description", "type", "artefatto", "purity", "size", "inertia", "enchantability",
+                    "as_price"]
+    list_filter = ["type", "size", "purity"]
     search_fields = ['name']
-    list_editable = ["size", "type"]
+    list_editable = ["size", "purity", "type"]
     actions = [refix]
-
-

@@ -1,16 +1,17 @@
 from django.db import models
 from django.contrib import admin
-
-from main.utils.mechanics import as_rid, asShortB2B
+import json
+from main.utils.mechanics import as_rid, asShortB2B, global_default
 
 
 # Scales
 class ScaleSize(models.IntegerChoices):
     UND = 0, "Undefined"
     SS1 = 1, "1 slot"
-    SS2 = 2, "3 slots"
-    SS3 = 3, "5 slots"
-    SS4 = 4, "7 slots"
+    SS2 = 2, "2 slots"
+    SS3 = 3, "3 slots"
+    SS5 = 5, "5 slots"
+    SS7 = 7, "7 slots"
 
 
 class ScaleType(models.IntegerChoices):
@@ -31,18 +32,33 @@ class Scale(models.Model):
     name = models.CharField(default="", max_length=256)
     type = models.IntegerField(default=ScaleType.UND, choices=ScaleType.choices, blank=True)
     size = models.IntegerField(default=ScaleSize.UND, choices=ScaleSize.choices, blank=True)
-    rid = models.CharField(default="xxx", max_length=256, blank=True)
-    code = models.CharField(default="", max_length=16)
-    gem = models.CharField(default="", max_length=16)
-    power = models.CharField(default="", max_length=128)
+    code = models.CharField(default="", max_length=16, blank=True)
+    gem = models.CharField(default="", max_length=16, blank=True)
+    effect = models.CharField(default="", max_length=128, blank=True)
+    power = models.IntegerField(default=0, blank=True)
 
     def fix(self):
-        self.name = self.power
-        self.rid = as_rid(f"{self.name}")
-        self.code = asShortB2B(self.rid).decode('utf-8').upper()
-        self.price = self.purity * self.size
-        self.inertia = 7 - self.purity
-        self.enchantability = self.size + self.inertia
+        self.name = self.effect + "_" + self.gem
+        self.code = asShortB2B(self.name).decode('utf-8').upper()
+        print(f"Scale: {self.name} {self.code}")
+        if self.type in [1,2,3,4] :
+            self.power = self.size
+        elif self.type in [5,6,7,8,9]:
+            self.power = self.size*2
+        else:
+            self.power = 20
+
+
+
+    def export_to_json(self):
+        """
+            :returns: JSON structure for the instance.
+        """
+        data = json.dumps(self, default=global_default, sort_keys=True, indent=4)
+        st = json.loads(data)
+        st["type_str"] = ScaleType(self.type).label
+        st["size_str"] = ScaleSize(self.size).label
+        return st
 
     @classmethod
     def take(cls, str):
@@ -56,7 +72,7 @@ class Scale(models.Model):
 class ScaleAdmin(admin.ModelAdmin):
     from main.utils.mechanics import refix
     ordering = ['name']
-    list_display = ["code", "rid", "name", "power", "size", "gem"]
+    list_display = ["code", "name", "effect", "size", "gem"]
     list_filter = []
     search_fields = ['name']
     list_editable = ["size"]

@@ -654,7 +654,10 @@ class Character(models.Model, ChiaroscuroMixin):
                 self.save()
                 result = True
             else:
-                setattr(self, statistic_property, val)
+                if type(getattr(self, statistic_property)) == int:
+                    setattr(self, statistic_property, int(val))
+                else:
+                    setattr(self, statistic_property, val)
                 self.save()
                 result = True
         return result

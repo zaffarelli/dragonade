@@ -108,13 +108,11 @@
     {% include "main/chiaroscuro/zlist_item_editable_value_short.html" with txt="Rêve" prop="sogni" val=i.sogni|as_sogni|safe %}
     {% include "main/chiaroscuro/zlist_item_shiftable_value.html" with txt="Catégorie" prop="category" val=i.category_str %}
     {% include "main/chiaroscuro/zlist_item_editable_value_short.html" with txt="Maîtrise" prop="mastery" val=i.mastery %}
+    {% include "main/chiaroscuro/zlist_item_shiftable_value.html" with prop="roll" txt="Jet" val=i.roll %}
+    {% include "main/chiaroscuro/zlist_item_editable_value_short.html" with txt="Materiaux" prop="materials" val=i.materials %}
     {% include "main/chiaroscuro/zlist_item_editable_value_short.html" with txt="Point de Rêve" prop="pdr" val=i.pdr %}
     {% include "main/chiaroscuro/zlist_item_shiftable_value.html" with txt="Période" prop="period" val=i.period_str %}
-    {% include "main/chiaroscuro/zlist_item_editable_value.html" with txt="Ecailles" prop="scales" val=i.scales %}
-    {% include "main/chiaroscuro/zlist_item_editable_value.html" with txt="Gemmes" prop="gems_str" val=i.gems_str %}
-    {%for s in i.all_scales %}
-        {# include "main/chiaroscuro/zlist_item_shiftable_value.html" with txt=s|as_unique_scale_str|safe val=s|as_unique_scale|safe #}
-    {%endfor%}
+    {% include "main/chiaroscuro/zlist_item_editable_value.html" with txt="Capacités" prop="features" val=i.features %}
     {% include "main/chiaroscuro/zlist_item_editable_value.html" with prop="glance" txt="Résumé" val=i.glance %}
     {% include "main/chiaroscuro/zlist_item_editable_value.html" with prop="description" txt="Description" val=i.description %}
     {% include "main/chiaroscuro/zlist_item_editable_value.html" with prop="rules" txt="Règles" val=i.rules %}

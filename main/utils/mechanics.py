@@ -145,6 +145,11 @@ def refix(modeladmin, request, queryset):
         item.save()
     short_description = "Refix"
 
+def unfeature(modeladmin, request, queryset):
+    for item in queryset:
+        item.clear_features()
+    short_description = "Unfeature"
+
 
 def pre_sim(modeladmin, request, queryset):
     # for item in queryset:
@@ -223,7 +228,11 @@ def get_profile(request):
 def roll(explodes=True, faces=12, whole_details=False):
     def die():
         return math.floor((int.from_bytes(os.urandom(1)) / 256) * faces) + 1
-
+    # For faces computation integrity
+    if faces <= 0:
+        return 0
+    if faces == 1:
+        return 1
     terms = []
     dice = []
     d12 = die()
@@ -406,3 +415,14 @@ class Colorizer:
         c = f'#{red:02x}{green:02x}{blue:02x}'
         return c
 
+
+def global_default(value):
+    import datetime, uuid
+    if isinstance(value, datetime.datetime):
+        return dict(year=value.year, month=value.month, day=value.day, hour=value.hour, minute=value.minute)
+    elif isinstance(value, datetime.date):
+        return dict(year=value.year, month=value.month, day=value.day)
+    elif isinstance(value, uuid.UUID):
+        return dict(hex=value.hex)
+    else:
+        return value.__dict__

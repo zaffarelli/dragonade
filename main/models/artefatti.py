@@ -3,9 +3,12 @@ import os
 from django.db import models
 from django.contrib import admin
 from django.template.loader import get_template
+from django.utils.html import html_safe
+
 from xhtml2pdf import pisa
 import io
 from main.mixins.chiaroscuro_mixin import ChiaroscuroMixin
+from main.models.incantessimi import IncantessimoRoll
 from main.models.oggetti import Oggetto
 from main.utils.mechanics import as_rid, roll
 import json
@@ -40,11 +43,11 @@ class Artefatto(models.Model,ChiaroscuroMixin):
     equipment_code = models.CharField(default="", max_length=256, blank=True)
     category = models.PositiveIntegerField(default=ArtefattoCategory.MISCELLANEOUS, choices=ArtefattoCategory.choices,
                                            blank=True)
+    roll = models.IntegerField(default=IncantessimoRoll.NONE, choices=IncantessimoRoll.choices, blank=True)
     owner = models.CharField(default="", max_length=256, blank=True)
     creator = models.CharField(default="", max_length=256, blank=True)
     glance = models.CharField(default="", max_length=256, blank=True)
     materials = models.CharField(default="", max_length=256, blank=True)
-    scales = models.CharField(default="e", max_length=256, blank=True)
     description = models.TextField(default="", max_length=1024, blank=True)
     rules = models.TextField(default="", max_length=2048, blank=True)
     notes = models.TextField(default="", max_length=1024, blank=True)
@@ -52,6 +55,7 @@ class Artefatto(models.Model,ChiaroscuroMixin):
     inertia = models.IntegerField(default=0, blank=True)
     period = models.PositiveIntegerField(default=ArtefattoPeriod.ONCE, choices=ArtefattoPeriod.choices, blank=True)
     gems_str = models.CharField(default="", max_length=512, blank=True)
+    scales_str = models.CharField(default="", max_length=512, blank=True)
     pdr = models.IntegerField(default=1, blank=True)
     charges = models.IntegerField(default=0, blank=True)
 
@@ -66,9 +70,13 @@ class Artefatto(models.Model,ChiaroscuroMixin):
     features = models.TextField(default="", max_length=2048, blank=True)
     # data = {}
 
+    def __str__(self):
+        return f"{self.name} [{self.category}]"
+
     def fix(self):
         self.chiaroscuro()
         self.rid = as_rid(f"{self.name}")
+        self.power = self.mastery + self.pdr*3
         self.solve_features()
         if self.equipment_match != "xxx":
             Oggetto.objects.filter(rid=self.rid).delete()
@@ -85,53 +93,7 @@ class Artefatto(models.Model,ChiaroscuroMixin):
                 o.mod_dmg = self.mod_dmg
                 o.save()
 
-
-    def solve_features(self):
-        if len(self.features)>0:
-            features = self.features.split("§")
-            for feature in features:
-                words = feature.split(";")
-                if len(words)>0:
-                    power = words[0]
-                    size = int(words[1])
-                    scale_type = words[2]
-                    attached_to_scale = words[3]
-                print(power,size,scale_type,attached_to_scale)
-                if len(attached_to_scale)==0:
-                    # Create scale
-                    scale = Scale()
-                    scale.type = Scale.take(scale_type)
-                    scale.save()
-
-
-    @property
-    def features_str(self):
-        sentences = []
-        if len(self.features) > 0:
-            features = self.features.split("§")
-            for feature in features:
-                words = feature.split(";")
-                sentences.append(f"{words[0]} {words[1]} {words[2]} {words[3]}")
-        return "\n".join(sentences)
-
-    def get_scales_from_str(self):
-        result = []
-        if self.scales != "":
-            scales = self.scales.split(" ")
-            result = scales
-            for scale in scales:
-                if scale.lower() == "e":
-                    pass
-                elif scale.lower() == "a":
-                    pass
-                elif scale.lower() == "p":
-                    pass
-            for _ in range(7-len(scales)):
-                result.append("")
-        return result
-
-    def __str__(self):
-        return f"{self.name} [{self.category}]"
+        # self.power = round(self.power / 5)
 
     def co_push(self):
         """
@@ -140,8 +102,72 @@ class Artefatto(models.Model,ChiaroscuroMixin):
         """
         self._data['category_str'] = self.get_category_display()
         self._data['period_str'] = self.get_period_display()
-        self._data['all_scales'] = self.get_scales_from_str()
-        self._data['all_gems'] = self.get_gems_from_str()
+        self._data['all_gems'] = self.all_gems
+        self._data['roll'] = self.get_roll_display()
+
+
+    def solve_features(self):
+        if len(self.features)>0:
+            from main.models.gems import Gem
+            new_features = []
+            features = self.features.split("§")
+            for feature in features:
+                words = feature.split(";")
+                if len(words)>0:
+                    power = words[0]
+                    size = int(words[1])
+                    scale_type = words[2]
+                    attached_to_scale = words[3]
+                if len(attached_to_scale)==0:
+                    # Create scale
+                    scale = Scale()
+                    scale.type = Scale.take(scale_type)
+                    scale.effect = power
+                    scale.size = size
+                    scale.save()
+                    self.power += scale.power
+                    support_gem = Gem.take(scale,self)
+                    scale.gem = support_gem.code
+                    scale.save()
+                    support_gem.save()
+                    attached_to_scale = scale.code
+                new_features.append(f"{power};{size};{scale_type};{attached_to_scale}")
+
+            self.features = "§".join(new_features)
+
+    @property
+    def features_str(self):
+        sentences = []
+        if len(self.features) > 0:
+            features = self.features.split("§")
+            for feature in features:
+                words = feature.split(";")
+                sentences.append(f"[{words[0]} S:{words[1]} T:{words[2]} G:{words[3]}]")
+        return "\n".join(sentences)
+
+
+    def clear_features(self):
+        if len(self.features)>0:
+            gem_codes = []
+            scale_codes = []
+            for gem in self.gems:
+                gem_codes.append(gem.code)
+                for scale in gem.scales:
+                    scale_codes.append(scale.code)
+            from main.models.scales import Scale
+            Scale.objects.filter(code__in=scale_codes).delete()
+            from main.models.gems import Gem
+            Gem.objects.filter(code__in=gem_codes).delete()
+            sentences = []
+            features = self.features.split("§")
+            for feature in features:
+                words = feature.split(";")
+                sentences.append(f"{words[0]};{words[1]};{words[2]};")
+            self.features = "§".join(sentences)
+            self.save()
+
+
+
 
     @property
     def get_equipment(self):
@@ -150,38 +176,28 @@ class Artefatto(models.Model,ChiaroscuroMixin):
             str = self.equipment_match
         return str
 
-    def get_gems_from_str(self):
-        all_gems = []
-        if self.gems_str != "":
-            print("Gems:",self.gems_str)
-            gems = self.gems_str.split(" ")
-            for gem in gems:
-                print("Gem:", gem)
-                details = gem.upper().split(":")
-                if len(details) == 4:
-                    from main.models.oggetti import Oggetto
-                    gs = Oggetto.objects.filter(gcode=details[0])
-                    if len(gs) == 1:
-                        g = gs.first()
-                        info = {
-                            "name": g.name,
-                            "type": details[0],
-                            "purity": int(details[1]),
-                            "size": int(details[2]),
-                            "price": int(details[1])*int(details[2]),
-                            "inertia": 7-int(details[1]),
-                            "attachment": details[3],
-                        }
-                        print("***", info)
-                        all_gems.append(info)
-        return all_gems
+    @property
+    def gems(self):
+        from main.models.gems import Gem
+        my_gems = Gem.objects.filter(artefatto=self.rid)
+        return my_gems
+
+    @property
+    def all_gems(self):
+        all = []
+        for gem in self.gems:
+           all.append(gem.export_to_json())
+        return all
 
     def export_to_json(self):
         self.model_to_data()
         return self._data
 
     def applyValuePush(self, att, val):
-        setattr(self, att, val)
+        if type(getattr(self, att)) == int:
+            setattr(self, att, int(val))
+        else:
+            setattr(self, att, val)
         self.save()
         return True
 
@@ -193,6 +209,8 @@ class Artefatto(models.Model,ChiaroscuroMixin):
                 dataset = ArtefattoCategory.values
             elif param == "period":
                 dataset = ArtefattoPeriod.values
+            elif param == "roll":
+                dataset = IncantessimoRoll.values
             else:
                 print(f"Unknown param {param} for {self.type}")
         next_value_index = 0
@@ -241,11 +259,10 @@ class Artefatto(models.Model,ChiaroscuroMixin):
 
 
 class ArtefattoAdmin(admin.ModelAdmin):
-    from main.utils.mechanics import refix
+    from main.utils.mechanics import refix, unfeature
     ordering = ['name']
-    list_display = ["name", "gems_str","mastery","sogni","pdr", "charges", "equipment_code", "features_str", "equipment_match", "mod_ini", "mod_man", "mod_dmg", "owner", "category", "glance",
-                    "materials"]
-    list_filter = ['category', 'category']
+    list_display = ["name", "features_str", "category", "all_gems"]
+    list_filter = ['category',"sogni"]
     search_fields = ['name', "description"]
-    list_editable = ["equipment_match","mastery","pdr", "charges", "gems_str", "category", "mod_ini", "mod_man", "mod_dmg","sogni"]
-    actions = [refix]
+    list_editable = ["category"]
+    actions = [refix, unfeature]

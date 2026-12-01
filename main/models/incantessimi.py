@@ -378,7 +378,10 @@ class Incantessimo(models.Model, ChiaroscuroMixin):
         return struct
 
     def applyValuePush(self, att, val):
-        setattr(self, att, val)
+        if type(getattr(self, att)) == int:
+            setattr(self, att, int(val))
+        else:
+            setattr(self, att, val)
         self.save()
         return True
 

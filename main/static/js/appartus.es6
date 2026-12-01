@@ -40,6 +40,8 @@ class Appartus extends Modulo {
         let a = me.datum.payload
         let ox = 0.5, oy = 1.5
         // Statistics
+        console.log(a.all_gems)
+
         me.artefatto = me.back.append("g")
             .attr("class", "artefatto")
             .attr("id", "artefatto_" + a.rid)
@@ -85,30 +87,30 @@ class Appartus extends Modulo {
         let delx = 4
         let metrics = [
             {x: (delx * 0) + 0.25, y: 0.5, label: "Maîtrise", value: a.mastery, "id": "met1"},
-            {x: (delx * 0) + 0.25, y: 1, label: "Inertie", value: a.inertia, "id": "met2"},
+            {x: (delx * 1) + 0.25, y: 1, label: "Créateur", value: a.creator, "id": "met2"},
             {x: (delx * 0) + 0.25, y: 1.5, label: "Activation", value: a.pdr, "id": "met3"},
             {x: (delx * 0) + 0.25, y: 2.0, label: "Période", value: a.period_str, "id": "met4"},
-            {x: (delx * 1) + 0.25, y: 0.5, label: "Gemmes", value: a.gems_str, "id": "met5"},
-            {x: (delx * 1) + 0.25, y: 1, label: "Ecailles", value: "", "id": "met6"},
+            {x: (delx * 1) + 0.25, y: 2, label: "Matériaux", value: a.materials, "id": "met5"},
+            {x: (delx * 0) + 0.25, y: 1, label: "Jet", value: a.roll, "id": "met6"},
             {x: (delx * 1) + 0.25, y: 1.5, label: "Categorie", value: a.category_str, "id": "met7"},
-            {x: (delx * 1) + 0.25, y: 2, label: "", value: "", "id": "met8"},
-            {x: (delx * 2) + 0.25, y: 0.5, label: "", value: "", "id": "met9"},
-            {x: (delx * 2) + 0.25, y: 1, label: "Modif. Init", value: me.signed(a.mod_ini), "id": "met10"},
-            {x: (delx * 2) + 0.25, y: 1.5, label: "Modif. Man.", value: me.signed(a.mod_man), "id": "met11"},
-            {x: (delx * 2) + 0.25, y: 2.0, label: "Modif DOMA", value: me.signed(a.mod_dmg), "id": "met12"}
+            // {x: (delx * 1) + 0.25, y: 2, label: "", value: "", "id": "met8"},
+            // {x: (delx * 2) + 0.25, y: 0.5, label: "", value: "", "id": "met9"},
+            // {x: (delx * 2) + 0.25, y: 1, label: "Modif. Init", value: me.signed(a.mod_ini), "id": "met10"},
+            // {x: (delx * 2) + 0.25, y: 1.5, label: "Modif. Man.", value: me.signed(a.mod_man), "id": "met11"},
+            // {x: (delx * 2) + 0.25, y: 2.0, label: "Modif DOMA", value: me.signed(a.mod_dmg), "id": "met12"}
         ]
         _.forEach(metrics, (e) => {
             me.drawSmallNumericBlock(me.artefatto, e.x, e.y, e.label, e.value)
         })
-        let stack_y = 13.5
+        let stack_y = 6.5
         let text_metrics = [
             {x: 0.25, y: stack_y, label: "Apparence", value: a.glance, id: "att1"},
-            {x: 0.25, y: stack_y, label: "Possesseur", value: a.owner, id: "att2"},
-            {x: 0.25, y: stack_y, label: "Matériaux", value: a.materials, id: "att3"},
-            {x: 0.25, y: stack_y, label: "Créateur", value: a.creator, id: "att4"},
-            {x: 0.25, y: stack_y, label: "Description", value: a.description, id: "att5"},
-            {x: 0.25, y: stack_y, label: "Règles", value: a.rules, id: "att6"},
-            {x: 0.25, y: stack_y, label: "Notes", value: a.notes, id: "att7"}
+            // {x: 0.25, y: stack_y, label: "Possesseur", value: a.owner, id: "att2"},
+            // {x: 0.25, y: stack_y, label: "Matériaux", value: a.materials, id: "att3"},
+            // {x: 0.25, y: stack_y, label: "Créateur", value: a.creator, id: "att4"},
+            {x: 0.25, y: stack_y, label: "Description", value: a.description, id: "att2"},
+            {x: 0.25, y: stack_y, label: "Règles", value: a.rules, id: "att3"},
+            {x: 0.25, y: stack_y, label: "Notes", value: a.notes, id: "att4"}
         ]
 
         _.forEach(text_metrics, (e) => {
@@ -117,7 +119,7 @@ class Appartus extends Modulo {
 
         let wrap_width = 9.5 * me.step
         let cnts = [0]
-        let blocks = [1,2,3,4,5,6,7]
+        let blocks = [1,2,3,4]
         let bulks = [0]
         let bo = 0
         _.forEach(blocks,(v,k)=> {
@@ -129,56 +131,91 @@ class Appartus extends Modulo {
             d3.select(`#att${v}_grp`)
                 .attr("transform", "translate(" + (0.25 * me.step) + "," + (0.5 * me.step * stack_y+(bulks[k]*lh)) + ")")
         })
-        // Emplacements des écailles
-        let y_pos = 4
-        _.forEach([1, 2, 3, 4, 5, 6, 7], (e) => {
-            let offset_x = (e * 1.75 - 0.5) * me.step
-            me.artefatto.append("circle")
-                .attrs({"cx": offset_x, "cy": (y_pos - 0.05) * me.step, "r": 0.6 * me.step})
-                .styles({"fill": "#F0F0F0", "stroke-width": "5pt", "stroke": "#808080"})
-            me.artefatto.append("circle")
-                .attrs({"cx": offset_x, "cy": (y_pos - 0.8) * me.step, "r": 0.2 * me.step})
-                .styles({"fill": "#808080", "stroke": "none"})
-            me.artefatto.append('text')
-                .attrs({"x": offset_x, "y": me.step * (y_pos - 0.8), "dy": "3pt"})
-                .styles({
-                    "fill": "#101010",
-                    "stroke": "#404040",
-                    "stroke-width": "0.5pt",
-                    "font-family": "Wellfleet",
-                    "font-size": "8pt",
-                    "text-anchor": "middle"
-                })
-                .text(e)
-        })
-        // Ecailles
-        let ecailles = a.scales.split(" ")
-        _.forEach(ecailles, (v, k) => {
-            let offset_x = ((k + 1) * 1.75 - 0.5) * me.step
-            me.drawScale(me.artefatto, offset_x, me.step * y_pos, v)
-        })
+        // Gemmes
+        let x_pos = 0.5*me.step
+        let y_pos = 11*me.step
 
-        // Emplacements des Gemmes
-        y_pos = 5.75
         _.forEach(a.all_gems, (e,k) => {
-            let offset_x = ((k+1) * 1.75 - 0.5) * me.step
-            me.artefatto.append("circle")
-                .attrs({"cx": offset_x, "cy": (y_pos - 0.05) * me.step, "r": 0.6 * me.step})
-                .styles({"fill": "#F0F0F0", "stroke-width": "5pt", "stroke": "#808080"})
-            me.artefatto.append("circle")
-                .attrs({"cx": offset_x, "cy": (y_pos - 0.8) * me.step, "r": 0.2 * me.step})
-                .styles({"fill": "#808080", "stroke": "none"})
-            me.artefatto.append('text')
-                .attrs({"x": offset_x, "y": me.step * (y_pos - 0.8), "dy": "3pt"})
+            let offset_x = 0.25 * me.step
+            let offset_y = (k*2.5)  * me.step
+            let ggrp = me.artefatto.append("g")
+                .attr("class","gem")
+                .attr("transform", "translate(" + (x_pos+offset_x) + "," + (y_pos+offset_y) + ")");
+            ggrp.append("rect")
+                .attrs({"width": me.step*12, "height": 0.05 * me.step, "rx": 0.05 * me.step, "ry": 0.05 * me.step})
+                .styles({"fill": "#C0C0C0", "stroke-width": "1pt", "stroke": "none"})
+            ggrp.append("circle")
+                .attrs({"r": 0.6 * me.step})
+                .styles({"fill": "#F0F0F0", "stroke-width": "2pt", "stroke": "#808080"})
+            ggrp.append('text')
+                .attrs({ "dy": "6pt"})
                 .styles({
                     "fill": "#101010",
                     "stroke": "#404040",
                     "stroke-width": "0.5pt",
-                    "font-family": "Wellfleet",
-                    "font-size": "8pt",
+                    "font-family": "Khand",
+                    "font-size": "16pt",
                     "text-anchor": "middle"
                 })
-                .text(e.attachment)
+                .text(k+1)
+            ggrp.append('text')
+                .attrs({ "x":0.75*me.step,"y":-0.45*me.step,"dy": "3pt"})
+                .styles({
+                    "fill": "#101010",
+                    "stroke": "#404040",
+                    "stroke-width": "0.5pt",
+                    "font-family": "Fira Condensed",
+                    "font-size": "8pt",
+                    "text-anchor": "start"
+                })
+                .text(e.name)
+            console.log('scales',e.all_scales)
+            // Ecailles par Gemmes
+            _.forEach(e.all_scales, (f,l)=> {
+                console.log(l)
+                let sgrp = ggrp.append("g")
+                    .attr("class","scale")
+                    .attr("transform", "translate(" + ((1.05+l*4.5)*me.step) + "," + (0.15*me.step) + ")")
+                sgrp.append("rect")
+                    .attrs({"width": me.step*4, "height": 1 * me.step, "rx": 0.2 * me.step, "ry": 0.2 * me.step})
+                    .styles({"fill": "none", "stroke-width": "1pt", "stroke": "#303030"})
+                sgrp.append("circle")
+                    .attrs({"r": 0.40 * me.step})
+                    .styles({"fill": "#F0F0F0", "stroke-width": "1pt", "stroke": "#101010"})
+                sgrp.append("image")
+                    .attr("xlink:href", "static/main/svg/2026/" + f.type_str.toLowerCase() + ".svg")
+                    .attrs({"x":-0.325*me.step,"y":-0.325*me.step})
+                    .styles({'width':(me.step*0.5) + "pt"})
+                sgrp.append('text')
+                    .attrs({"x":0.25*me.step,"y":0.65*me.step,"dy": "6pt"})
+                    .styles({
+                        "fill": "#101010",
+                        "stroke": "#404040",
+                        "stroke-width": "0.5pt",
+                        "font-family": "Khand",
+                        "font-size": "16pt",
+                        "text-anchor": "middle"
+                    })
+                    .text(f.type_str)
+                sgrp.append('text')
+                    .attrs({"x":0.5*me.step,"y":0.2*me.step,"dy": "3pt"})
+                    .styles({
+                        "fill": "#101010",
+                        "stroke": "#404040",
+                        "stroke-width": "0.5pt",
+                        "font-family": "Fira Condensed",
+                        "font-size": "8pt",
+                        "dy": "10pt",
+                        "text-anchor": "start"
+                    })
+                    .text(f.effect)
+                    .append('tspan')
+                        .attrs({"x":0.5*me.step,"dy": "10pt"})
+                        .text("Taille: "+f.size_str)
+                    .append('tspan')
+                        .attrs({"x":0.5*me.step,"dy": "10pt"})
+                        .text("Code: "+f.code)
+            })
         })
 
 
