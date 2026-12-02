@@ -1,6 +1,6 @@
 from django.db import models
 from django.contrib import admin
-from main.utils.mechanics import roll
+from main.utils.mechanics import roll, random_word
 
 from main.models.scales import ScaleType
 from main.utils.mechanics import as_rid, asB2B, asShortB2B, roll, global_default
@@ -63,8 +63,8 @@ class GemTypeDescription(models.IntegerChoices):
     GTD13 = 13, "Scarlatine Rouge Clair"
     GTD14 = 14, "Scarlatine Orangée"
     GTD15 = 15, "Sélifane Vert Lumineux"
-    GTD16 = 16, "Tourneline Bleue"
-    GTD17 = 17, "Tounelune Violette"
+    GTD16 = 16, "Tournelune Bleue"
+    GTD17 = 17, "Tournelune Violette"
     GTD18 = 18, "Zébraïde Blanche Rayée de Noir"
 
 
@@ -102,7 +102,6 @@ class Gem(models.Model):
         self.enchantability = self.size + self.inertia
         self.type_description = self.type
         self.name = f"{self.get_type_description_display()} (Pureté {self.purity}, taille {self.size})"
-        self.code = asShortB2B(self.name).decode('utf-8').upper()
         if self.alliance == GemAlliance.UND:
             x = roll(explodes=False,faces=12)
             if x >= 10:
@@ -115,6 +114,8 @@ class Gem(models.Model):
             if len(artefatti):
                 artefatto = artefatti.first()
                 self.name += f" de {artefatto.name}"
+        if len(self.code)==0:
+            self.code = asShortB2B(random_word()).decode('utf-8').upper()
 
     @property
     def scales(self):
@@ -187,7 +188,7 @@ class GemAdmin(admin.ModelAdmin):
     ordering = ['-price']
     list_display = ["code", "name", "alliance","scale_type", "scales_str", "type_description", "type", "artefatto", "purity", "size", "inertia", "enchantability",
                     "as_price"]
-    list_filter = ["type", "size", "purity"]
+    list_filter = ["type", "size", "artefatto","purity"]
     search_fields = ['name']
-    list_editable = ["size", "purity", "type"]
+    list_editable = ["size", "purity", "type","alliance"]
     actions = [refix]

@@ -1,5 +1,6 @@
 import os
 import math
+import string
 from encodings.base64_codec import base64_encode
 from colour import Color
 
@@ -426,3 +427,12 @@ def global_default(value):
         return dict(hex=value.hex)
     else:
         return value.__dict__
+
+
+def random_word(length=8):
+    word = ""
+    alphabet = string.ascii_letters + string.digits
+    for x in range(length):
+        word += alphabet[roll(explodes=False,faces=len(alphabet)-1)]
+    return word
+

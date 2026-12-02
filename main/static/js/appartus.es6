@@ -67,8 +67,8 @@ class Appartus extends Modulo {
             .style("stroke", "black")
             .style("stroke-width", "1pt")
         me.artefatto.append('text')
-            .attrs({"x": me.step * 0.25, "y": (-0.25) * me.step})
-            .styles({"font-family": me.titleFont, "font-size": me.fontSize * 4 + "pt", "text-anchor": "start"})
+            .attrs({"x": me.step * 0, "y": (-0.25) * me.step})
+            .styles({"font-family": me.titleFont, "font-size": me.fontSize * 3 + "pt", "text-anchor": "start"})
             .text(a.name)
         // me.artefatto.append('text')
         //     .attrs({"x": me.step * 13.75, "y": -0.25 * me.step})
@@ -76,6 +76,16 @@ class Appartus extends Modulo {
         //     .text(a.power)
         let basex = 0.5
         let basey = 15.5
+        if (a.power >= 25) {
+            me.artefatto.append("circle")
+                .attrs({"cx": (basex + 12.5) * me.step, "cy": (basey - 15.50) * me.step, "r": 0.55 * me.step})
+                .styles({"fill": "none", "stroke-width": "2pt", "stroke-dasharray": "", "stroke": "gray"})
+            if (a.power >= 50) {
+                me.artefatto.append("circle")
+                    .attrs({"cx": (basex + 12.5) * me.step, "cy": (basey - 15.50) * me.step, "r": 0.60 * me.step})
+                    .styles({"fill": "none", "stroke-width": "2pt", "stroke-dasharray": "", "stroke": "silver"})
+            }
+        }
         me.artefatto.append("circle")
                 .attrs({"cx":(basex+12.5)*me.step,"cy":(basey-15.50)*me.step,"r":0.5*me.step})
                 .styles({"fill":"white","stroke-width":"2pt","stroke-dasharray":"","stroke":"black"})
@@ -86,14 +96,14 @@ class Appartus extends Modulo {
         let lh = 0.5 * 2 / 3 * me.step
         let delx = 4
         let metrics = [
-            {x: (delx * 0) + 0.25, y: 0.5, label: "Maîtrise", value: a.mastery, "id": "met1"},
-            {x: (delx * 1) + 0.25, y: 1, label: "Créateur", value: a.creator, "id": "met2"},
-            {x: (delx * 0) + 0.25, y: 1.5, label: "Activation", value: a.pdr, "id": "met3"},
-            {x: (delx * 0) + 0.25, y: 2.0, label: "Période", value: a.period_str, "id": "met4"},
-            {x: (delx * 1) + 0.25, y: 2, label: "Matériaux", value: a.materials, "id": "met5"},
-            {x: (delx * 0) + 0.25, y: 1, label: "Jet", value: a.roll, "id": "met6"},
-            {x: (delx * 1) + 0.25, y: 1.5, label: "Categorie", value: a.category_str, "id": "met7"},
-            // {x: (delx * 1) + 0.25, y: 2, label: "", value: "", "id": "met8"},
+            {x: (delx * 0) + 0.25, y: 0.5, label: "Maîtrise", value: a.mastery},
+            {x: (delx * 1) + 0.25, y: 1, label: "Créateur", value: a.creator},
+            {x: (delx * 0) + 0.25, y: 1.5, label: "Activation", value: a.pdr},
+            {x: (delx * 0) + 0.25, y: 2.0, label: "Période", value: a.period_str},
+            {x: (delx * 1) + 0.25, y: 2, label: "Matériaux", value: a.materials},
+            {x: (delx * 0) + 0.25, y: 1, label: "Jet", value: a.roll},
+            {x: (delx * 1) + 0.25, y: 1.5, label: "Categorie", value: a.category_str},
+            {x: (delx * 1) + 0.25, y: 0.5, label: "Prix", value: a.price+" sols"},
             // {x: (delx * 2) + 0.25, y: 0.5, label: "", value: "", "id": "met9"},
             // {x: (delx * 2) + 0.25, y: 1, label: "Modif. Init", value: me.signed(a.mod_ini), "id": "met10"},
             // {x: (delx * 2) + 0.25, y: 1.5, label: "Modif. Man.", value: me.signed(a.mod_man), "id": "met11"},
@@ -133,11 +143,11 @@ class Appartus extends Modulo {
         })
         // Gemmes
         let x_pos = 0.5*me.step
-        let y_pos = 11*me.step
+        let y_pos = (19-(a.all_gems.length*2))*me.step
 
         _.forEach(a.all_gems, (e,k) => {
             let offset_x = 0.25 * me.step
-            let offset_y = (k*2.5)  * me.step
+            let offset_y = (k*2.0)  * me.step
             let ggrp = me.artefatto.append("g")
                 .attr("class","gem")
                 .attr("transform", "translate(" + (x_pos+offset_x) + "," + (y_pos+offset_y) + ")");
@@ -181,22 +191,22 @@ class Appartus extends Modulo {
                     .styles({"fill": "none", "stroke-width": "1pt", "stroke": "#303030"})
                 sgrp.append("circle")
                     .attrs({"r": 0.40 * me.step})
-                    .styles({"fill": "#F0F0F0", "stroke-width": "1pt", "stroke": "#101010"})
+                    .styles({"fill": "white", "stroke-width": "1pt", "stroke": "#101010"})
                 sgrp.append("image")
-                    .attr("xlink:href", "static/main/svg/2026/" + f.type_str.toLowerCase() + ".svg")
-                    .attrs({"x":-0.325*me.step,"y":-0.325*me.step})
-                    .styles({'width':(me.step*0.5) + "pt"})
-                sgrp.append('text')
-                    .attrs({"x":0.25*me.step,"y":0.65*me.step,"dy": "6pt"})
-                    .styles({
-                        "fill": "#101010",
-                        "stroke": "#404040",
-                        "stroke-width": "0.5pt",
-                        "font-family": "Khand",
-                        "font-size": "16pt",
-                        "text-anchor": "middle"
-                    })
-                    .text(f.type_str)
+                    .attr("xlink:href", "static/main/svg/2026/" + f.type_code.toLowerCase() + ".svg")
+                    .attrs({"x":-0.375*me.step,"y":-0.375*me.step})
+                    // .styles({'width':(me.step*0.5) + "pt"})
+                // sgrp.append('text')
+                //     .attrs({"x":0.25*me.step,"y":0.65*me.step,"dy": "6pt"})
+                //     .styles({
+                //         "fill": "#101010",
+                //         "stroke": "#404040",
+                //         "stroke-width": "0.5pt",
+                //         "font-family": "Khand",
+                //         "font-size": "16pt",
+                //         "text-anchor": "middle"
+                //     })
+                //     .text(f.type_code)
                 sgrp.append('text')
                     .attrs({"x":0.5*me.step,"y":0.2*me.step,"dy": "3pt"})
                     .styles({
@@ -211,10 +221,10 @@ class Appartus extends Modulo {
                     .text(f.effect)
                     .append('tspan')
                         .attrs({"x":0.5*me.step,"dy": "10pt"})
-                        .text("Taille: "+f.size_str)
+                        .text("Taille: "+f.size_str+" (code: "+f.code+")")
                     .append('tspan')
                         .attrs({"x":0.5*me.step,"dy": "10pt"})
-                        .text("Code: "+f.code)
+                        .text(f.type_str)
             })
         })
 

@@ -78,6 +78,7 @@ class Artefatto(models.Model,ChiaroscuroMixin):
         self.rid = as_rid(f"{self.name}")
         self.power = self.mastery + self.pdr*3
         self.solve_features()
+        self.features_power()
         if self.equipment_match != "xxx":
             Oggetto.objects.filter(rid=self.rid).delete()
             found = Oggetto.objects.filter(name=self.equipment_match)
@@ -94,6 +95,7 @@ class Artefatto(models.Model,ChiaroscuroMixin):
                 o.save()
 
         # self.power = round(self.power / 5)
+        self.price = self.power * 100
 
     def co_push(self):
         """
@@ -125,10 +127,10 @@ class Artefatto(models.Model,ChiaroscuroMixin):
                     scale.effect = power
                     scale.size = size
                     scale.save()
-                    self.power += scale.power
                     support_gem = Gem.take(scale,self)
                     scale.gem = support_gem.code
                     scale.save()
+                    support_gem.scale_type = scale.type
                     support_gem.save()
                     attached_to_scale = scale.code
                 new_features.append(f"{power};{size};{scale_type};{attached_to_scale}")
@@ -144,6 +146,22 @@ class Artefatto(models.Model,ChiaroscuroMixin):
                 words = feature.split(";")
                 sentences.append(f"[{words[0]} S:{words[1]} T:{words[2]} G:{words[3]}]")
         return "\n".join(sentences)
+
+    def features_power(self):
+        if len(self.features) > 0:
+            features = self.features.split("§")
+            for feature in features:
+                words = feature.split(";")
+                print(f"Found feature: {feature}")
+                if len(words[3])>0:
+                    from main.models.gems import Gem
+                    scales = Scale.objects.filter(code=words[3])
+                    if len(scales)>0:
+                        scale = scales.first()
+                        print(f"Found scale: {scale}")
+                        self.power += scale.power
+
+
 
 
     def clear_features(self):
@@ -261,8 +279,8 @@ class Artefatto(models.Model,ChiaroscuroMixin):
 class ArtefattoAdmin(admin.ModelAdmin):
     from main.utils.mechanics import refix, unfeature
     ordering = ['name']
-    list_display = ["name", "features_str", "category", "all_gems"]
+    list_display = ["name", "features_str", "category", "power"]
     list_filter = ['category',"sogni"]
     search_fields = ['name', "description"]
-    list_editable = ["category"]
+    list_editable = []
     actions = [refix, unfeature]
