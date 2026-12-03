@@ -208,13 +208,8 @@ class Taccuino extends Modulo {
                 let l = k % (me.per_row*me.per_col)
                 let posx = ((l % me.per_row) * cardw)
                 let posy = Math.round(((l - 1) / me.per_col)) * cardh
-                // let cardw = 6.35
-                // let cardh = 8.8
-                // let posx = ((k % 3) * cardw)
-                // let posy = Math.round(((k - 1) / 3)) * cardh
                 let incant = me.stregoneria.append('g')
                     .attr("id", `incant_${k}`)
-                // .attr('transform',`translate(,${posx*me.step},${posy*me.step})`)
                 incant.append('rect')
                     .attr("class", `incantisimo_card`)
                     .attr("id", `card_${k}`)
@@ -251,9 +246,6 @@ class Taccuino extends Modulo {
                     .attrs({"x": (posx + cardw) * me.step - 0.25 * me.step, "y": (posy+0.15) * me.step + 0.45 * me.step})
                     .styles({"font-family": me.titleFont, "font-size": me.fontSize + "pt", "text-anchor": "end", "stroke":"#808080", "stroke-width":0.5})
                     .text(`${s.artefatti_details[k].power}`)
-
-
-
                 // Basic Metrics
                 let delx = 3.35
                 let field_width = 3.25
@@ -264,72 +256,103 @@ class Taccuino extends Modulo {
                     {"x": (delx * 2), "y": 0, "label": "PdR", "value": s.artefatti_details[k].pdr},
 
                     {"x": (delx * 0), "y": 0.5, "label": "Maîtrise", "value": s.artefatti_details[k].mastery},
-                    {"x": (delx * 1), "y": 0.5, "label": "Puissance", "value": s.artefatti_details[k].power},
+                    {"x": (delx * 1), "y": 0.5, "label": "Jet", "value": s.artefatti_details[k].roll},
                     {"x": (delx * 2), "y": 0.5, "label": "Prix", "value": s.artefatti_details[k].price}
                 ]
-                // _.forEach(metrics, (e) => {
-                //     me.drawTinyNumericBlock(incant, e.x + posx, e.y + posy + 1, e.label, e.value, field_width)
-                // })
                 _.forEach(metrics, (e) => {
                     me.drawTinyNumericBlock(incant, e.x + posx + 0.1, e.y + posy + 1.1, e.label, e.value, field_width)
                 })
                 // Texts fields
-                // let stack_y = 2.75
-                // let lines = 0
                 let text_metrics = [
                     {"label": "Résumé", "value": s.artefatti_details[k].glance},
                     {"label": "Description", "value": s.artefatti_details[k].description},
                     {"label": "Règles", "value": s.artefatti_details[k].rules},
                     {"label": "Notes", "value": s.artefatti_details[k].notes},
                 ]
-                // _.forEach(text_metrics, (w) => {
-                //     lines = me.appendText(w['label'], w['value'], (posx + 0.35) * me.step, (posy + stack_y) * me.step + (lines) * (0.24 * me.step), 5.75 * me.step, incant, me.fontSize * 0.63)
-                // })
-                console.log(me.step)
                 let stack = 2.25
                 let fontratio = 0.39
                 let fz = me.fontSize * fontratio*2
                 let lh = .31*me.step
                 let ww = (me.cardw-me.margin*15) * me.step
                 let lines = 0
-                // let new_lines = 0
                 _.forEach(text_metrics, (w)=> {
                     lines += me.appendText(w['label'].toUpperCase(), w['value'], (posx + 0.35) * me.step, (posy + stack) * me.step + lines*lh, ww, incant, fz)
                     console.debug(w["label"],(posy + stack) * me.step + lines*lh)
-                    // lines = new_lines
                 })
-                // lines = me.appendText("Règles", s.artefatti_details[k].rules,(posx+0.35)*me.step,(posy+stack)*me.step+lines*lh,ww,incant,fz)
-                // lines = me.appendText("Notes", s.artefatti_details[k].notes,(posx+0.35)*me.step,(posy+stack)*me.step+lines*lh,ww,incant,fz)
-                // // Emplacements des charges
-                // let basex = 0.125 + posx
-                // let basey = 7.8 + posy
-                // let chup = 1.25
-                // _.forEach([
-                //     {"code": "tm", "name": "terre", "charge": "ground_charge"},
-                //     {"code": "sd", "name": "signe", "charge": "hour_charge"},
-                //     {"code": "cd", "name": "consistance", "charge": "consistency_charge"},
-                //     {"code": "ed", "name": "emanation", "charge": "emanation_charge"},
-                //     {"code": "ld", "name": "élément", "charge": "elemental_charge"},
-                // ], (e, i) => {
-                //     me.spot_g = incant.append("g")
-                //         .attr("id", e.code + "_spot_" + s.spells_details[k].rid)
-                //     me.spot_g.append("circle")
-                //         .attrs({"cx": (basex + 0.55 + (i * 1.25)) * me.step, "cy": (basey + 0.25) * me.step, "r": 0.5 * me.step})
-                //         .styles({"fill": "white", "stroke-width": "1pt", "stroke": "black", "stroke-dasharray": "1 3"})
-                //     // me.spot_g.append("text")
-                //     //     .attrs({"x":(basex+1+(i*2.5))*me.step,"y":(basey+2.5)*me.step})
-                //     //     .styles({"fill":"black","stroke":"black", "stroke-width":"0.5pt", "text-anchor":"middle", "font-family":me.baseFont, "font-size":"8pt"})
-                //     //     .text(e.name.toUpperCase())
-                //     if (s.spells_details[k][e.charge]) {
-                //         d3.select("#" + e.code + "_spot_" + s.spells_details[k].rid).append("image")
-                //             .attr("class", "relinkable")
-                //             .attr("xlink:href", "static/main/svg/2026/" + e.code + "_" + s.spells_details[k][e.charge] + ".svg")
-                //             .attr("width", me.step * 1)
-                //             .attr("height", me.step * 1)
-                //             .attr("x", (basex + 0.05 + (i * 1.25)) * me.step)
-                //             .attr("y", (basey - 0.25) * me.step)
-                //     }
-                // })
+                let artefatti_cnt = 0
+                // console.log(s.artefatti_details[k])
+                // if (s.artefatti_details[k].hasOwnProperty("all_gems")){
+                    artefatti_cnt = s.artefatti_details[k].all_gems.length
+                // }
+                let pos_x = 0.0*me.step
+                let box_height = 1
+                let yb = s.artefatti_details[k]['all_gems'].length
+                let pos_y = (14.5-(yb*box_height))*me.step
+                _.forEach(s.artefatti_details[k]['all_gems'], (e,k) => {
+                    let offset_x = 0.25 * me.step
+                    let offset_y = (k*box_height)*me.step
+                    let ggrp = incant.append("g")
+                        .attr("class","gem")
+                        .attr("transform", "translate(" + (posx*me.step+offset_x+pos_x) + "," + (posy*me.step+offset_y+pos_y) + ")");
+                    // ggrp.append("rect")
+                    //     .attrs({"width": me.step*10, "height": 1 * me.step})
+                    //     .styles({"fill": "none", "stroke-width": "0.5pt", "stroke-dasharray":"1 2 ","stroke": "red"})
+                    ggrp.append("rect")
+                        .attrs({"width": me.step*10, "height": 0.05 * me.step, "rx": 0.05 * me.step, "ry": 0.05 * me.step})
+                        .styles({"fill": "#C0C0C0", "stroke-width": "1pt", "stroke": "none"})
+                    ggrp.append("circle")
+                        .attrs({"cx":0.25*me.step,"r": 0.3 * me.step})
+                        .styles({"fill": "#F0F0F0", "stroke-width": "2pt", "stroke": "#808080"})
+                    ggrp.append('text')
+                        .attrs({"x":0.25*me.step, "dy": "6pt"})
+                        .styles({
+                            "fill": "#101010",
+                            "stroke": "#404040",
+                            "stroke-width": "0.5pt",
+                            "font-family": "Khand",
+                            "font-size": "16pt",
+                            "text-anchor": "middle"
+                        })
+                        .text(k+1)
+                    ggrp.append('text')
+                        .attrs({ "x":10*me.step,"y":-0.15*me.step,"dy": "3pt"})
+                        .styles({
+                            "fill": "#101010",
+                            "stroke": "#404040",
+                            "stroke-width": "0.5pt",
+                            "font-family": "Khand",
+                            "font-size": "8pt",
+                            "text-anchor": "end"
+                        })
+                        .text(e.name)
+                    // Ecailles par Gemmes
+                    _.forEach(e.all_scales, (f,l)=> {
+                        let sgrp = ggrp.append("g")
+                            .attr("class","scale")
+                            // .attr("transform", "translate(" + (1*me.step) + "," + (0) + ")")
+                        sgrp.append("circle")
+                            .attrs({"cx":(l+1)*me.step,"r": 0.40 * me.step})
+                            .styles({"fill": "white", "stroke-width": "1pt", "stroke": "#101010"})
+                        sgrp.append("image")
+                            .attr("xlink:href", "static/main/svg/2026/" + f.type_code.toLowerCase() + ".svg")
+                            .attrs({"x":(l+1-0.375)*me.step,"y":-0.375*me.step})
+                        sgrp.append('text')
+                            .attrs({"x":10*me.step,"y":(l*0.25+0.20)*me.step,"dy": "3pt"})
+                            .styles({
+                                "fill": "#101010",
+                                "stroke": "#404040",
+                                "stroke-width": "0.5pt",
+                                "font-family": "Khand",
+                                "font-size": "8pt",
+                                "dy": "10pt",
+                                "text-anchor": "end"
+                            })
+                            .text(f.effect+", "+f.size_str+", "+f.type_str+"")
+                    })
+                })
+
+
+
 
             })
 

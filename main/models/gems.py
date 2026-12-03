@@ -106,14 +106,20 @@ class Gem(models.Model):
             x = roll(explodes=False,faces=12)
             if x >= 10:
                 self.alliance = GemAlliance.ALL
+
             else:
                 self.alliance = GemAlliance.SER
-        if len(self.artefatto):
-            from main.models.artefatti import Artefatto
-            artefatti = Artefatto.objects.filter(rid=self.artefatto)
-            if len(artefatti):
-                artefatto = artefatti.first()
-                self.name += f" de {artefatto.name}"
+
+        if self.alliance == GemAlliance.ALL:
+            self.name += f" (alliée)"
+        else:
+            self.name += f" (sertie)"
+        # if len(self.artefatto):
+        #     from main.models.artefatti import Artefatto
+        #     artefatti = Artefatto.objects.filter(rid=self.artefatto)
+        #     if len(artefatti):
+        #         artefatto = artefatti.first()
+        #         self.name += f" de {artefatto.name}"
         if len(self.code)==0:
             self.code = asShortB2B(random_word()).decode('utf-8').upper()
 
