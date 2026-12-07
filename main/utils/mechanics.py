@@ -77,6 +77,7 @@ def as_rid(str):
             .replace('[', '_') \
             .replace(']', '') \
             .replace(',','') \
+            .replace('&', 'n') \
             .upper()
         if len(w) > 3:
             list.append(w[:3])

@@ -256,7 +256,7 @@ class Taccuino extends Modulo {
                     {"x": (delx * 2), "y": 0, "label": "PdR", "value": s.artefatti_details[k].pdr},
 
                     {"x": (delx * 0), "y": 0.5, "label": "Maîtrise", "value": s.artefatti_details[k].mastery},
-                    {"x": (delx * 1), "y": 0.5, "label": "Puissance", "value": s.artefatti_details[k].power},
+                    {"x": (delx * 1), "y": 0.5, "label": "Jet", "value": s.artefatti_details[k].roll},
                     {"x": (delx * 2), "y": 0.5, "label": "Prix", "value": s.artefatti_details[k].price}
                 ]
                 _.forEach(metrics, (e) => {
@@ -279,95 +279,77 @@ class Taccuino extends Modulo {
                     lines += me.appendText(w['label'].toUpperCase(), w['value'], (posx + 0.35) * me.step, (posy + stack) * me.step + lines*lh, ww, incant, fz)
                     console.debug(w["label"],(posy + stack) * me.step + lines*lh)
                 })
-                // let artefatti_cnt = 0
+                let artefatti_cnt = 0
                 // console.log(s.artefatti_details[k])
                 // if (s.artefatti_details[k].hasOwnProperty("all_gems")){
-                //     artefatti_cnt = s.artefatti_details[k].all_gems.length
+                    artefatti_cnt = s.artefatti_details[k].all_gems.length
                 // }
-                // let x_pos = 0.5*me.step
-                // let y_pos = (19-(s.artefatti_details[k]['all_gems'].length*2))*me.step
-                // _.forEach(s.artefatti_details[k]['all_gems'], (e,k) => {
-                //     let offset_x = 0.25 * me.step
-                //     let offset_y = (k*2.0)  * me.step
-                //     let ggrp = me.artefatto.append("g")
-                //         .attr("class","gem")
-                //         .attr("transform", "translate(" + (x_pos+offset_x) + "," + (y_pos+offset_y) + ")");
-                //     ggrp.append("rect")
-                //         .attrs({"width": me.step*12, "height": 0.05 * me.step, "rx": 0.05 * me.step, "ry": 0.05 * me.step})
-                //         .styles({"fill": "#C0C0C0", "stroke-width": "1pt", "stroke": "none"})
-                //     ggrp.append("circle")
-                //         .attrs({"r": 0.6 * me.step})
-                //         .styles({"fill": "#F0F0F0", "stroke-width": "2pt", "stroke": "#808080"})
-                //     ggrp.append('text')
-                //         .attrs({ "dy": "6pt"})
-                //         .styles({
-                //             "fill": "#101010",
-                //             "stroke": "#404040",
-                //             "stroke-width": "0.5pt",
-                //             "font-family": "Khand",
-                //             "font-size": "16pt",
-                //             "text-anchor": "middle"
-                //         })
-                //         .text(k+1)
-                //     ggrp.append('text')
-                //         .attrs({ "x":0.75*me.step,"y":-0.45*me.step,"dy": "3pt"})
-                //         .styles({
-                //             "fill": "#101010",
-                //             "stroke": "#404040",
-                //             "stroke-width": "0.5pt",
-                //             "font-family": "Fira Condensed",
-                //             "font-size": "8pt",
-                //             "text-anchor": "start"
-                //         })
-                //         .text(e.name)
-                //     console.log('scales',e.all_scales)
-                //     // Ecailles par Gemmes
-                //     _.forEach(e.all_scales, (f,l)=> {
-                //         console.log(l)
-                //         let sgrp = ggrp.append("g")
-                //             .attr("class","scale")
-                //             .attr("transform", "translate(" + ((1.05+l*4.5)*me.step) + "," + (0.15*me.step) + ")")
-                //         sgrp.append("rect")
-                //             .attrs({"width": me.step*4, "height": 1 * me.step, "rx": 0.2 * me.step, "ry": 0.2 * me.step})
-                //             .styles({"fill": "none", "stroke-width": "1pt", "stroke": "#303030"})
-                //         sgrp.append("circle")
-                //             .attrs({"r": 0.40 * me.step})
-                //             .styles({"fill": "white", "stroke-width": "1pt", "stroke": "#101010"})
-                //         sgrp.append("image")
-                //             .attr("xlink:href", "static/main/svg/2026/" + f.type_code.toLowerCase() + ".svg")
-                //             .attrs({"x":-0.375*me.step,"y":-0.375*me.step})
-                //             // .styles({'width':(me.step*0.5) + "pt"})
-                //         // sgrp.append('text')
-                //         //     .attrs({"x":0.25*me.step,"y":0.65*me.step,"dy": "6pt"})
-                //         //     .styles({
-                //         //         "fill": "#101010",
-                //         //         "stroke": "#404040",
-                //         //         "stroke-width": "0.5pt",
-                //         //         "font-family": "Khand",
-                //         //         "font-size": "16pt",
-                //         //         "text-anchor": "middle"
-                //         //     })
-                //         //     .text(f.type_code)
-                //         sgrp.append('text')
-                //             .attrs({"x":0.5*me.step,"y":0.2*me.step,"dy": "3pt"})
-                //             .styles({
-                //                 "fill": "#101010",
-                //                 "stroke": "#404040",
-                //                 "stroke-width": "0.5pt",
-                //                 "font-family": "Fira Condensed",
-                //                 "font-size": "8pt",
-                //                 "dy": "10pt",
-                //                 "text-anchor": "start"
-                //             })
-                //             .text(f.effect)
-                //             .append('tspan')
-                //                 .attrs({"x":0.5*me.step,"dy": "10pt"})
-                //                 .text("Taille: "+f.size_str+" (code: "+f.code+")")
-                //             .append('tspan')
-                //                 .attrs({"x":0.5*me.step,"dy": "10pt"})
-                //                 .text(f.type_str)
-                //     })
-                // })
+                let pos_x = 0.0*me.step
+                let box_height = 1
+                let yb = s.artefatti_details[k]['all_gems'].length
+                let pos_y = (14.5-(yb*box_height))*me.step
+                _.forEach(s.artefatti_details[k]['all_gems'], (e,k) => {
+                    let offset_x = 0.25 * me.step
+                    let offset_y = (k*box_height)*me.step
+                    let ggrp = incant.append("g")
+                        .attr("class","gem")
+                        .attr("transform", "translate(" + (posx*me.step+offset_x+pos_x) + "," + (posy*me.step+offset_y+pos_y) + ")");
+                    // ggrp.append("rect")
+                    //     .attrs({"width": me.step*10, "height": 1 * me.step})
+                    //     .styles({"fill": "none", "stroke-width": "0.5pt", "stroke-dasharray":"1 2 ","stroke": "red"})
+                    ggrp.append("rect")
+                        .attrs({"width": me.step*10, "height": 0.05 * me.step, "rx": 0.05 * me.step, "ry": 0.05 * me.step})
+                        .styles({"fill": "#C0C0C0", "stroke-width": "1pt", "stroke": "none"})
+                    ggrp.append("circle")
+                        .attrs({"cx":0.25*me.step,"r": 0.3 * me.step})
+                        .styles({"fill": "#F0F0F0", "stroke-width": "2pt", "stroke": "#808080"})
+                    ggrp.append('text')
+                        .attrs({"x":0.25*me.step, "dy": "6pt"})
+                        .styles({
+                            "fill": "#101010",
+                            "stroke": "#404040",
+                            "stroke-width": "0.5pt",
+                            "font-family": "Khand",
+                            "font-size": "16pt",
+                            "text-anchor": "middle"
+                        })
+                        .text(k+1)
+                    ggrp.append('text')
+                        .attrs({ "x":10*me.step,"y":-0.15*me.step,"dy": "3pt"})
+                        .styles({
+                            "fill": "#101010",
+                            "stroke": "#404040",
+                            "stroke-width": "0.5pt",
+                            "font-family": "Khand",
+                            "font-size": "8pt",
+                            "text-anchor": "end"
+                        })
+                        .text(e.name)
+                    // Ecailles par Gemmes
+                    _.forEach(e.all_scales, (f,l)=> {
+                        let sgrp = ggrp.append("g")
+                            .attr("class","scale")
+                            // .attr("transform", "translate(" + (1*me.step) + "," + (0) + ")")
+                        sgrp.append("circle")
+                            .attrs({"cx":(l+1)*me.step,"r": 0.40 * me.step})
+                            .styles({"fill": "white", "stroke-width": "1pt", "stroke": "#101010"})
+                        sgrp.append("image")
+                            .attr("xlink:href", "static/main/svg/2026/" + f.type_code.toLowerCase() + ".svg")
+                            .attrs({"x":(l+1-0.375)*me.step,"y":-0.375*me.step})
+                        sgrp.append('text')
+                            .attrs({"x":10*me.step,"y":(l*0.25+0.20)*me.step,"dy": "3pt"})
+                            .styles({
+                                "fill": "#101010",
+                                "stroke": "#404040",
+                                "stroke-width": "0.5pt",
+                                "font-family": "Khand",
+                                "font-size": "8pt",
+                                "dy": "10pt",
+                                "text-anchor": "end"
+                            })
+                            .text(f.effect+", "+f.size_str+", "+f.type_str+"")
+                    })
+                })
 
 
 

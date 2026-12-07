@@ -66,6 +66,7 @@ class Oggetto(models.Model, ChiaroscuroMixin):
     plus_dom = models.IntegerField(default=0, null=True, blank=True)
     plus_dom_2m = models.IntegerField(default=0, null=True, blank=True)
     prot = models.IntegerField(default=0, null=True, blank=True)
+    power = models.IntegerField(default=0, null=True, blank=True)
 
     quality = models.IntegerField(default=OggettoQuality.STD, choices=OggettoQuality.choices, null=True, blank=True)
     has_qualities = models.BooleanField(default=False, blank=True)

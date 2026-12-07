@@ -76,9 +76,9 @@ class Artefatto(models.Model,ChiaroscuroMixin):
     def fix(self):
         self.chiaroscuro()
         self.rid = as_rid(f"{self.name}")
-        self.power = self.mastery + self.pdr*3
         self.solve_features()
-        self.features_power()
+        self.calculate_power()
+
         if self.equipment_match != "xxx":
             Oggetto.objects.filter(rid=self.rid).delete()
             found = Oggetto.objects.filter(name=self.equipment_match)
@@ -91,7 +91,7 @@ class Artefatto(models.Model,ChiaroscuroMixin):
                 o.price = self.price
                 o.mod_ini = self.mod_ini
                 o.mod_att = self.mod_man
-                o.mod_dmg = self.mod_dmg
+                o.mod_dom = self.mod_dmg
                 o.save()
 
         # self.power = round(self.power / 5)
@@ -147,7 +147,8 @@ class Artefatto(models.Model,ChiaroscuroMixin):
                 sentences.append(f"[{words[0]} S:{words[1]} T:{words[2]} G:{words[3]}]")
         return "\n".join(sentences)
 
-    def features_power(self):
+    def calculate_power(self):
+        self.power = self.mastery + self.pdr * 3 + self.mod_ini*2 + self.mod_man*2 + self.mod_dmg*3
         if len(self.features) > 0:
             features = self.features.split("§")
             for feature in features:

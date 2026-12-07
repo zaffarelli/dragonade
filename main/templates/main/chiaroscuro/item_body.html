@@ -54,10 +54,10 @@
     {% include "main/chiaroscuro/zlist_item_simple_value.html" with txt="Total Compétences" val=i.total_skills|signed %}
 {% endif %}
 {% if i.type == "viaggiatore" %}
-    {% include "main/chiaroscuro/zlist_item_shiftable_value.html" with prop="is_selected" val=i.is_selected|as_okko|safe %}
     {% include "main/chiaroscuro/zlist_item_button.html" with txt="Editer" val="edit" icon="fa fa-cog" %}
     {% include "main/chiaroscuro/zlist_item_button.html" with txt="Sorts" val="spells" icon="fa fa-wand-sparkles" %}
     {% include "main/chiaroscuro/zlist_item_button.html" with txt="Artefacts" val="artefacts" icon="fa fa-hammer" %}
+    {% include "main/chiaroscuro/zlist_item_shiftable_value.html" with prop="is_selected" txt="Selected" val=i.is_selected|as_okko|safe %}
     {% if i.is_new %}
         {% include "main/chiaroscuro/zlist_item_shiftable_value.html" with txt="Nouveau" prop="is_new" val=i.is_new|as_okko|safe %}
     {%else%}
@@ -65,7 +65,7 @@
     {% include "main/chiaroscuro/zlist_item_simple_value.html" with txt="Indice" val=i.power %}
     {% include "main/chiaroscuro/zlist_item_editable_value_short.html" with txt="Nom" prop="name" val=i.name %}
     {% include "main/chiaroscuro/zlist_item_editable_value_short.html" with txt="Joueur" prop="player" val=i.player %}
-    {% include "main/chiaroscuro/zlist_item_editable_value_short.html" with txt="Titre" prop="title" val=i.title %}
+    {% include "main/chiaroscuro/zlist_item_editable_value.html" with txt="Titre" prop="title" val=i.title %}
 
     {% include "main/chiaroscuro/zlist_item_simple_value.html" with txt="Destinée" val=i.destiny|colorize_abs|safe %}
     {% include "main/chiaroscuro/zlist_item_simple_value.html" with txt="Points de Voyage" val=i.travel_points %}
@@ -117,6 +117,9 @@
     {% include "main/chiaroscuro/zlist_item_editable_value.html" with prop="description" txt="Description" val=i.description %}
     {% include "main/chiaroscuro/zlist_item_editable_value.html" with prop="rules" txt="Règles" val=i.rules %}
     {% include "main/chiaroscuro/zlist_item_editable_value.html" with prop="notes" txt="Notes" val=i.notes %}
+    {% include "main/chiaroscuro/zlist_item_editable_value_short.html" with prop="mod_ini" txt="Initiative" val=i.mod_ini|signed %}
+    {% include "main/chiaroscuro/zlist_item_editable_value_short.html" with prop="mod_man" txt="Maniabilité" val=i.mod_man|signed %}
+    {% include "main/chiaroscuro/zlist_item_editable_value_short.html" with prop="mod_dmg" txt="Sévérité" val=i.mod_dmg|signed %}
 {% endif %}
 
 {% if i.type == "oggetto" %}

@@ -1,0 +1,35 @@
+Farfadet
+Créature (Fée)
+Heure de Naissance: Lyre
+Taille/Poids: 150 cm/50 kg
+Totaux Attributs/Compétences: 134 / 134
+
+AGI 10 EMP  2 APP  4 | TIR  8 | VIE  8 | IMP -1 
+CON  6 ODG  8 DEX  8 | MEL  7 | FAT  8 | ENC 5.0 
+FOR  3 OUI  8 INT  6 | LAN  6 | SUS  3 | FAB  6 
+TAI  2 VUE  8 VOL  9 | DER 10 | RES  1 | REV  6 
+
+Martiales (-1): Esquive [9] 8, Pugilat [5] 4, Lutte [3] 2.
+Générales (-1): Danse [11] 10, Course [7] 6, Discrétion [6] 5, Escalade [6] 5, Saut [6] 5, Vigilance [3] 2.
+Particulières (-2): Survie en Forêt [12] 10, Comédie [10] 8, Déguisement [10] 8, Jeu de Mains [10] 8, Survie en Cité [2] 0.
+Spécialisées (-3): .
+Connaissances (-4): Plantes [14] 10.
+Draconiques (-5): Dynamique [15] 10, Statique [5] 0.
+
+Arme                     1M     2M INI ENG ATT MAN DMG Jet            Score
+
+                                    Malus
+Armure/Protection                   AGI DEX VUE OUI Pr. Couverture  
+Cumuls Malus                          0   0   0   0
+Protection: H-0-X C-0-X A-0-X B-0-X L-0-X M-0-X
+
+PdV (8)       PdF (8)             PdR (6)             
+¤ ¤ ¤ ¤ ¤     ¤ ¤ ¤ ¤ ¤ ¤         ¤ ¤ ¤ ¤ ¤ ¤         
+¤ ¤ ¤         ¤ ¤ ¤ ¤ ¤ ¤         ¤ ¤ ¤ ¤ ¤ ¤         
+              ¤ ¤ ¤ ¤ ¤           ¤ ¤ ¤ ¤ ¤ ¤         
+              ¤ ¤ ¤ ¤ ¤                               
+              ¤ ¤ ¤ ¤                                 
+              ¤ ¤ ¤ ¤                                 
+              ¤ ¤ ¤                                   
+              ¤ ¤ ¤                                   
+                                                      

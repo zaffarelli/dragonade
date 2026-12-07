@@ -70,17 +70,17 @@ init() {
 
         let delx = 4
         let metrics = [
-            {"x":(delx * 0) + 0.25, "y":1.5, "label":"Difficulté", "value":s.diff,"id":s.rid+"met1"},
-            {"x":(delx * 0) + 0.25, "y":2.0, "label":"PdR", "value":s.dps,"id":s.rid+"met2"},
-            {"x":(delx * 0) + 0.25, "y":2.5, "label":"Durée", "value":s.duration_str,"id":s.rid+"met3"},
+            {"x":(delx * 0) + 0.25, "y":1.5, "label":"Difficulté", "value":s.difficulty_str+" ("+s.difficulty_val+")"},
+            {"x":(delx * 0) + 0.25, "y":2.0, "label":"PdR", "value":s.dps},
+            {"x":(delx * 0) + 0.25, "y":2.5, "label":"Durée", "value":s.duration_str},
 
-            {"x":(delx * 1) + 0.25, "y":1.5, "label":"Résistance", "value":s.resistance,"id":s.rid+"met4"},
-            {"x":(delx * 1) + 0.25, "y":2.0, "label":"Temps Incant.", "value":s.ti_str,"id":s.rid+"met5"},
-            {"x":(delx * 1) + 0.25, "y":2.5, "label":"Zone/Taille", "value":s.area_str,"id":s.rid+"met6"},
+            {"x":(delx * 1) + 0.25, "y":1.5, "label":"Résistance", "value":s.resistance},
+            {"x":(delx * 1) + 0.25, "y":2.0, "label":"Temps Incant.", "value":s.ti_str},
+            {"x":(delx * 1) + 0.25, "y":2.5, "label":"Zone/Taille", "value":s.area_str},
 
-            {"x":(delx * 2) + 0.25, "y":1.5, "label":"Portée", "value":s.range_str,"id":s.rid+"met7"},
-            {"x":(delx * 2) + 0.25, "y":2.0, "label":"Coût en Songe", "value":s.songe,"id":s.rid+"met8"},
-            {"x":(delx * 2) + 0.25, "y":2.5, "label":"Pentacle", "value":s.pentacle_code,"id":s.rid+"met9"},
+            {"x":(delx * 2) + 0.25, "y":1.5, "label":"Portée", "value":s.range_str},
+            {"x":(delx * 2) + 0.25, "y":2.0, "label":"Coût en Songe", "value":s.songe},
+            {"x":(delx * 2) + 0.25, "y":2.5, "label":"Pentacle", "value":s.pentacle_code},
         ]
         _.forEach(metrics, (e) => {
             me.drawSmallNumericBlock(me.stregoneria,e.x,e.y,e.label,e.value)

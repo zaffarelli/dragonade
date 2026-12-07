@@ -32,6 +32,7 @@ class Appartus extends Modulo {
             .append("svg:g")
             .attr("id", "print_area")
             .attr("transform", "translate(0,0)")
+
     }
 
 
@@ -41,7 +42,7 @@ class Appartus extends Modulo {
         let ox = 0.5, oy = 1.5
         // Statistics
         console.log(a.all_gems)
-
+        me.filename = a.rid
         me.artefatto = me.back.append("g")
             .attr("class", "artefatto")
             .attr("id", "artefatto_" + a.rid)
@@ -254,7 +255,7 @@ class Appartus extends Modulo {
         me.init();
         me.code = code;
         me.fileprefix = "artefact"
-        me.filename = me.code
+        me.filename = me.rid
         me.drawBack();
         me.drawAppartus();
         me.zoomActivate();
@@ -280,6 +281,7 @@ class Appartus extends Modulo {
         me.code = code
         me.fileprefix = "artefatto"
         me.filename = me.code
+        me.page = 0
         $("<div id='svg_area'></div>").insertBefore('.zlist_container')
         me.init()
         me.fetch("artefatto", code)

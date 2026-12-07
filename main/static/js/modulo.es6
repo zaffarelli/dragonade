@@ -285,37 +285,8 @@ xmlns:xlink="http://www.w3.org/1999/xlink"> \
         nuke.setAttribute("download", fname);
         nuke.click();
         d3.select(me.parent + " svg").selectAll('.do_not_print').attr('opacity', 1);
-        // me.svg.selectAll('.do_not_print').attr('opacity', 1);
-    }
 
-//     oldedit() {
-//         let me = this;
-//         let json_data = {
-//             "category": this.category,
-//             "item": this.filename
-//         }
-//         $.ajax({
-//             url: 'ajax/edit/' + this.category + '/' + this.filename + '/',
-//             type: 'GET',
-// //             headers: {
-// //                 'Accept': 'application/json',
-// //                 'Content-Type': 'application/x-www-form-urlencoded'
-// //             },
-// //             data: json_data,
-// //             dataType: 'json',
-//             success: function (answer) {
-//                 console.info(`Editing ${me.filename} ok...`)
-//                 $("#overlay").html(answer)
-//                 $("#overlay").removeClass("hidden")
-//                 me.co.registerActions()
-//             },
-//             error: function (answer) {
-//                 console.error(`Error editing ${me.filename} ...`);
-//                 console.error(answer)
-//                 me.co.registerActions()
-//             }
-//         });
-//     }
+    }
 
     createPDF() {
         let me = this;

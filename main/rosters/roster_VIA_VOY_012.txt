@@ -1,42 +1,38 @@
-Vidard Chasselong
-Le Traitre
-(Gardien des Rêves)
-Destinée: 5 (3)
-Stress: -1 = 636(U) + -637(R)
-Heure de Naissance: Poisson-Acrobate
-Taille/Poids: 175 cm/66 kg
-Totaux Attributs/Compétences: 10 / 100
+Iseult
+(Mélody)
+Destinée: 1 (1)
+Stress: 10 = 0(U) + 10(R)
+Heure de Naissance: Dragon
+Taille/Poids: 157 cm/48 kg
+Totaux Attributs/Compétences: 0 / 0
 
-AGI  5 EMP  7 APP  7 | TIR  7 | VIE 14 | IMP  1 
-CON  7 ODG  6 DEX  7 | MEL  5 | FAT  8 | ENC 12.0 
-FOR  5 OUI  5 INT  6 | LAN  6 | SUS  3 | FAB  6 
-TAI  7 VUE  6 VOL  8 | DER  5 | RES  2 | REV 13 
+AGI  4 EMP  8 APP  7 | TIR  6 | VIE 10 | IMP  0 
+CON  5 ODG  6 DEX  5 | MEL  4 | FAT  5 | ENC 9.0 
+FOR  4 OUI  4 INT  7 | LAN  5 | SUS  3 | FAB  6 
+TAI  5 VUE  6 VOL  5 | DER  6 | RES  2 | REV  6 
 
-Martiales (-1): Esquive [6] 5, Lames Longues [5] 4, Pugilat [4] 3, Poignards [4] 3, Lutte [2] 1, Boucliers [2] 1.
-Générales (-1): Discrétion [7] 6, Eloquence [7] 6, Concentration [6] 5, Dessin [6] 5, Pièges [4] 3, Vigilance [4] 3, Saut [2] 1, Sculpture [2] 1, Tactique [1] 0.
-Particulières (-2): Equitation [6] 4, Survie en Forêt [6] 4, Commerce [5] 3, Survie en Cité [4] 2, Couture [3] 1, Jeu de Mains [3] 1, Maçonnerie [3] 1, Survie dans le Désert [3] 1, Survie en Montagnes [3] 1.
-Spécialisées (-3): Médecine [10] 7, Natation [7] 4, Jonglerie [6] 3, Navigation [6] 3, Orfèvrerie [6] 3, Métallurgie [5] 2, Acrobatie [3] 0.
-Connaissances (-4): Légendes [12] 8, Astrologie [9] 5, Architecture [8] 4, Ecriture [8] 4, Animaux [7] 3, Plantes [7] 3, Mathématiques [6] 2, Stratégie [5] 1, Chirurgie [4] 0, Alchimie [3] -1.
-Draconiques (-5): Contemplatif [15] 10, Génératif [10] 5, Dynamique [6] 1, Destructif [2] -3, Statique [2] -3.
+Martiales (-1): Arbalètes [5] 4, Lances [4] 3, Poignards [4] 3.
+Générales (-1): Eloquence [8] 7, Séduction [7] 6, Discrétion [6] 5, Tactique [6] 5, Concentration [5] 4, Vigilance [4] 3, Artisanat [3] 2.
+Particulières (-2): Survie en Forêt [6] 4, Déguisement [5] 3, Survie en Cité [4] 2, Survie dans les Glaces [4] 2, Comédie [3] 1, Couture [3] 1, Jeu de Mains [3] 1, Musique [3] 1.
+Spécialisées (-3): Jeu [6] 3, Acrobatie [5] 2, Orfèvrerie [5] 2, Jonglerie [4] 1, Médecine [4] 1, Serrurerie [4] 1.
+Connaissances (-4): Astrologie [10] 6, Alchimie [8] 4, Plantes [6] 2.
+Draconiques (-5): Mnémonique [10] 5.
 
 Arme                     1M     2M INI ENG ATT MAN DMG Jet            Score
-Dague                   1+1      -   0   2   0   2   0 MEL+3+Man=8       10
-Dragonne                3+1      -   0   7   0   1   0 MEL+4+Man=9       10
+Fronde Styrienne                 2   0   0   0   0   0 TIR+4+Man=10      10
 
                                     Malus
 Armure/Protection                   AGI DEX VUE OUI Pr. Couverture  
-Pourpoint de Cuir Epais d'Exception   0  -2   0   0   3 C A B       
-Chausses de Cuir Epais d'Exception   -2   0   0   0   3 L M         
-Cumuls Malus                         -2  -2   0   0
-Protection: H-0-X C-3-X A-3-X B-3-X L-3-X M-3-X
+Pourpoint de Drap Matelassé           0   0   0   0   1 C A B       
+Chausses de Drap Matelassé            0   0   0   0   1 L M         
+Cagoule Matelassée                    0   0   0  -1   1 H           
+Cumuls Malus                          0   0   0  -1
+Protection: H-1-X C-1-X A-1-X B-1-X L-1-X M-1-X
 
-PdV (14)      PdF (8)             PdR (13)            
-¤ ¤ ¤ ¤ ¤     ¤ ¤ ¤ ¤ ¤ ¤         ¤ ¤ ¤ ¤ ¤ ¤ ¤ ¤ ¤ ¤ ¤ ¤ ¤ 
-¤ ¤ ¤ ¤ ¤     ¤ ¤ ¤ ¤ ¤ ¤         ¤ ¤ ¤ ¤ ¤ ¤ ¤ ¤ ¤ ¤ ¤ ¤ ¤ 
-¤ ¤ ¤ ¤       ¤ ¤ ¤ ¤ ¤           ¤ ¤ ¤ ¤ ¤ ¤ ¤ ¤ ¤ ¤ ¤ ¤ ¤ 
-              ¤ ¤ ¤ ¤ ¤                               
-              ¤ ¤ ¤ ¤                                 
-              ¤ ¤ ¤ ¤                                 
+PdV (10)      PdF (5)             PdR (6)             
+¤ ¤ ¤ ¤ ¤     ¤ ¤ ¤ ¤ ¤           ¤ ¤ ¤ ¤ ¤ ¤         
+¤ ¤ ¤ ¤ ¤     ¤ ¤ ¤ ¤             ¤ ¤ ¤ ¤ ¤ ¤         
+              ¤ ¤ ¤ ¤             ¤ ¤ ¤ ¤ ¤ ¤         
               ¤ ¤ ¤                                   
               ¤ ¤ ¤                                   
                                                       

@@ -106,14 +106,14 @@ $info_color: #101010;
 //             }
             &.simple{
                 display:flex;
-                flex:1 0 10ex;
+                flex:1 1 14ex;
                 flex-flow: column wrap;
                 justify-content:space-between;
                 align-items:stretch;
                 align-content:stretch;
                 color:silver;
-                max-width:16ex;
-//                 border:1pt solid none;
+                max-width:20ex;
+//                  border:1pt solid red;
                 & .txt{
                     flex:0 0 1.2em;
                     font-size:$list_font_size;

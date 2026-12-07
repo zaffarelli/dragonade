@@ -36,6 +36,7 @@ class Creatura(Character):
         super().co_push()
         self._data["creature_type_str"] = self.get_creature_type_display()
 
+
     def value_shift(self,param,back):
         current_value = getattr(self, param)
         dataset = self.identify_value_by_name(param)

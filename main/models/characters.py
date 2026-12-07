@@ -439,6 +439,7 @@ class Character(models.Model, ChiaroscuroMixin):
         self._data['has_bug'] = self.has_bug()
         self._data['spells_details'] = self.collect_spells()
         self._data['artefatti_details'] = self.collect_artefacts()
+        self._data['poteri_details'] = self.collect_poteri()
 
         self._data['shortcuts'] = self.shortcuts()
         self._data['weapons'] = self.gear_to_weapons()
@@ -593,7 +594,7 @@ class Character(models.Model, ChiaroscuroMixin):
             poteri = PotereSpeciale.objects.filter(rid__in=arr).order_by("power_type")
             for potero in poteri:
                 list.append(potero.export_to_json())
-        sorted_all = sorted(list, key=lambda k: k['path'], reverse=False)
+        sorted_all = sorted(list, key=lambda k: k['power_type'], reverse=False)
         return sorted_all
 
 
@@ -913,10 +914,15 @@ class Character(models.Model, ChiaroscuroMixin):
     def challenge_equipment(self):
         weapons = self.gear_to_weapons()
         for weapon in weapons:
-            x = int(self.value_for(weapon['related_skill']))
-            if x == -1:
-                print(f"*** {weapon['related_skill']} {x}")
-                self.bugs.append(f"(??) Pas de compétence avec {weapon['name']} ({weapon['related_skill']})§")
+            skills = weapon['related_skill'].split(" ")
+            min = 666
+            for skill in skills:
+                x = int(self.value_for(skill))
+                if x < min:
+                    min = x
+        if min == -1:
+            print(f"*** {weapon['related_skill']} {x}")
+            self.bugs.append(f"(??) Pas de compétence avec {weapon['name']} ({weapon['related_skill']})§")
 
     def fix_protection_map(self):
         armors = self.gear_to_armors()
